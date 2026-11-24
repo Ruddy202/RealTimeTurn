@@ -1,0 +1,39 @@
+{
+  "rulers": [
+    "clean",
+    "old"
+  ],
+  "tolerances_s": [
+    0.5,
+    0.7,
+    1.0
+  ],
+  "grid": [
+    0.02,
+    0.03,
+    0.05,
+    0.08,
+    0.12,
+    0.18,
+    0.25,
+    0.35,
+    0.5,
+    0.7
+  ],
+  "tie_width": 0.005,
+  "safety_limits": {
+    "clean": {
+      "cutins_per_h_max": 3.548,
+      "falsestarts_per_h_max": 23.03
+    },
+    "old": {
+      "cutins_per_h_max": 8.577,
+      "falsestarts_per_h_max": 40.428
+    }
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 0,
+    "unit": "meeting"
+  }
+}

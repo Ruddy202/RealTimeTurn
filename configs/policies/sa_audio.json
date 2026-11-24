@@ -1,0 +1,41 @@
+{
+  "policy": "sa_audio",
+  "history_ticks": 100,
+  "branch": "acoustic",
+  "targets": {
+    "labels": "train_y4_sup.npy",
+    "confidence": "train_conf_sup.npy"
+  },
+  "acoustic": {
+    "input_dim": 256,
+    "d_model": 128,
+    "heads": 4,
+    "ff": 256,
+    "layers": 1,
+    "history_ticks": 10
+  },
+  "architecture": {
+    "input_dim": 58,
+    "d_model": 256,
+    "layers": 6,
+    "heads": 4,
+    "ff": 1024,
+    "dropout": 0.1
+  },
+  "training": {
+    "seed": 0,
+    "ema_decay": 0.999,
+    "max_epochs": 12,
+    "batch_size": 1024,
+    "wait_keep": 0.08,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "warmup_steps": 300,
+    "low_confidence_weight": 0.3,
+    "fa_loss_weight": 0.3,
+    "aux_loss_weight": 0.2,
+    "stats_sample": 300000
+  },
+  "expected_parameters": 5113607
+}

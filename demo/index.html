@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RealTimeTurn live demo</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1b1f27; --ink2:#4a5261; --muted:#7a8394; --line:#dde1e8; --grid:#eceff3;
+  --accent:#1f6feb; --speak:#d9480f; --bc:#7048e8; --ok:#1a7f37; --bad:#c62828; --warn:#9a6700; --voice:#1c2b4a; --wait:#5b6b86; --flow:#e8f0fe; --heat:31,111,235;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --panel:#171b23; --ink:#e8ebf1; --ink2:#aab2c2; --muted:#7f8899; --line:#2a3140; --grid:#1f2531;
+  --accent:#58a6ff; --speak:#ff9248; --bc:#a98bff; --ok:#3fb950; --bad:#ff6b6b; --warn:#e3b341; --voice:#cfd6e4; --wait:#9aa7bd; --flow:#1e2a40; --heat:88,166,255;}}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --panel:#171b23; --ink:#e8ebf1; --ink2:#aab2c2; --muted:#7f8899; --line:#2a3140; --grid:#1f2531;
+  --accent:#58a6ff; --speak:#ff9248; --bc:#a98bff; --ok:#3fb950; --bad:#ff6b6b; --warn:#e3b341; --voice:#cfd6e4; --wait:#9aa7bd; --flow:#1e2a40; --heat:88,166,255;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink2);background:var(--bg)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.run .dot{background:var(--ok)} .err .dot{background:var(--bad)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+select,input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+input[type=number]{width:74px}
+button{cursor:pointer} button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lane{margin-bottom:12px}
+.lh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.nm{font-weight:650;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:6px;font-weight:650;font-size:12.5px;border:1px solid var(--line);color:var(--ink2)}
+.badge.speak{background:var(--speak);border-color:var(--speak);color:#fff}
+.badge.bc{background:var(--bc);border-color:var(--bc);color:#fff}
+.badge.talk{background:var(--voice);border-color:var(--voice);color:var(--panel)}
+.lane-body{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+@media(max-width:700px){.lane-body{grid-template-columns:1fr}}
+canvas{width:100%;display:block}
+.read{font-size:12.5px;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:6px;margin:3px 0}
+.row .lab{width:112px;white-space:nowrap}
+.bar{position:relative;flex:1;height:9px;background:var(--grid);border-radius:3px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:rgb(var(--heat))}
+.tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.val{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:6px;font-weight:650;font-size:13px}
+.status.ok{color:var(--ok);border:1px solid var(--ok)} .status.bad{color:#fff;background:var(--bad);border:1px solid var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px} td{padding:2px 0} td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lvl{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-left:10px;vertical-align:middle}.lvl i{display:block;height:100%;width:0;background:var(--voice)}
+.nosig{color:var(--warn);font-weight:600}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+.warn{color:var(--warn);font-size:12.5px}
+#err{color:var(--bad);font-weight:600}
+
+.intro{display:grid;gap:10px;margin:14px max(16px,calc((100% - 1468px)/2)) 0}
+.intro h2,.cardt{font-size:15px;margin:0 0 4px;font-weight:700}
+.intro p{margin:0;color:var(--ink2);font-size:14px;max-width:80ch}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:8px}
+.fb{flex:1 1 120px;min-width:112px;background:var(--flow);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.fb small{font-weight:400;color:var(--ink2);font-size:11.5px}
+.fa{align-self:center;color:var(--muted);font-size:18px}
+.fb.out{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;justify-content:center;background:transparent;border-style:dashed}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.pill.w{background:var(--wait)}.pill.s{background:var(--speak)}.pill.b{background:var(--bc)}
+body.rec-page .modebox{border-color:var(--warn);background:rgba(154,103,0,.12)}
+.modebox{margin:12px max(16px,calc((100% - 1468px)/2)) 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.modebox b.mode{padding:2px 10px;border-radius:6px;background:var(--accent);color:#fff;letter-spacing:.3px;font-size:12.5px}
+.modebox.recorded b.mode{background:var(--warn);color:#fff}
+.strip{display:flex;gap:12px;align-items:center;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:12px;min-height:58px}
+.strip .ic{font-size:26px;width:34px;text-align:center}
+.strip .tt{font-size:18px;font-weight:750}.strip .sb{font-size:13px;color:var(--ink2)}
+.strip.wait{border-color:var(--line)} .strip.wait .tt{color:var(--wait)}
+.strip.speak{border-color:var(--speak);background:rgba(217,72,15,.08)} .strip.speak .tt{color:var(--speak)}
+.strip.bc{border-color:var(--bc);background:rgba(112,72,232,.08)} .strip.bc .tt{color:var(--bc)}
+.now ul{margin:4px 0 0;padding-left:18px;font-size:13.5px} .now li{margin:2px 0}
+.badge.wait{background:transparent;border-color:var(--wait);color:var(--wait)}
+.badge.talk{background:var(--voice);border-color:var(--voice);color:#fff}
+.badge.quiet{background:transparent;color:var(--muted);border-style:dashed}
+.ulab{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink2)}
+.ulab.u1{border-color:var(--ok);color:var(--ok)}.ulab.u2{border-color:var(--warn);color:var(--warn)}.ulab.u3{border-color:var(--bad);color:var(--bad)}
+.help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;padding:0;border-radius:50%;font-size:11px;font-weight:700;line-height:1;color:var(--ink2);background:var(--bg);border:1px solid var(--line);position:relative;cursor:help;vertical-align:middle}
+.help:hover::after,.help:focus::after{content:attr(data-tip);position:absolute;z-index:10;left:50%;bottom:130%;transform:translateX(-30%);width:230px;padding:7px 9px;border-radius:8px;background:var(--ink);color:var(--panel);font-size:12px;font-weight:400;line-height:1.4;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.how summary{cursor:pointer;font-weight:700;font-size:14px}
+.how ul{margin:8px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px;font-size:13px;color:var(--ink2)}
+.how li{display:flex;gap:8px;align-items:flex-start}
+.how .tech{margin-top:8px;font-size:12px;color:var(--muted)}
+.rt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rtbox{border-radius:10px;padding:8px 10px;border:1px solid var(--line);margin-bottom:8px}
+.diag{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.diag .dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.arch .fb{flex-basis:100%;font-size:12.5px;padding:5px 8px} .arch .flow{flex-direction:column;gap:2px;margin-top:6px} .arch .fa{font-size:14px;line-height:1}
+.srcnote{font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ctl{margin-left:0;width:100%}.ctl select,.ctl input[type=text]{max-width:100%;width:100%}.ctl label{max-width:100%}.strip .tt{font-size:16px}.fa{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>RealTimeTurn <span style="font-weight:400;color:var(--muted)">live demo</span></h1>
+  <span class="chip" id="srcChip">source: –</span>
+  <span class="chip" id="stChip" role="status" aria-live="polite"><span class="dot"></span><span id="stTxt">connecting…</span></span>
+  <span class="chip" id="ctlChip" title="Which frozen action policy produced the decisions">Action policy: –</span>
+  <span class="chip" id="modeChip">mode: –</span>
+  <div class="ctl">
+    <label>Source <select id="kind"><option value="replay">Replay (default)</option><option value="mic" id="micOpt" disabled>Live microphones (none detected on this PC; plug in a USB mic and reload)</option><option value="mixed" id="mixOpt" disabled>Microphone + replayed speaker (not configured)</option></select></label>
+    <select id="meeting" aria-label="Meeting to replay"></select>
+    <label>start <input type="number" id="start" value="0" min="0" step="10"> s</label>
+    <label>length <input type="number" id="dur" value="300" min="10" step="10"> s</label>
+    <label>window <select id="win"><option>15</option><option selected>30</option><option>60</option></select> s</label>
+    <label id="audLab" title="Plays the replayed speech through this computer's speakers. Do not use with a live microphone in the same room (feedback)."><input type="checkbox" id="aud"> play replay audio</label>
+    <label id="recLab" hidden title="Saves each live microphone as a channel of a WAV file in results/live/runs/ (or scratch/ if the run is under 30 s and unnamed). Stays on this computer."><input type="checkbox" id="rec"> <b>also record the audio</b> (everyone has agreed to be recorded and for the file to be kept on this computer)</label>
+    <label id="conLab" hidden><input type="checkbox" id="con"> everyone heard by the mic has agreed to take part</label>
+    <label title="Optional. A run with a name is always kept in results/live/runs/. Runs of 30 s or more are kept automatically; shorter unnamed runs go to results/live/scratch/."><input type="text" id="lab" placeholder="name to keep, e.g. two-person_test_01" size="26" maxlength="60" aria-label="Run name (keeps the run)"></label>
+    <button class="primary" id="go">Start</button><button id="halt" disabled>Stop</button>
+  </div>
+</header>
+<div class="card intro" id="intro"><div><h2>What is RealTimeTurn doing?</h2>
+<p>RealTimeTurn listens to each participant every 100&nbsp;ms, predicts who is likely to speak over the next 2 seconds, and uses those predictions to decide whether an artificial participant should <b>WAIT</b>, <b>BACKCHANNEL</b>, or <b>SPEAK</b>.</p></div>
+<div class="flow" aria-label="Pipeline">
+<div class="fb">Live audio<small>one channel per person</small></div><span class="fa" aria-hidden="true">&rarr;</span>
+<div class="fb">Future activity<small>who will speak next, 4 horizons</small></div><span class="fa" aria-hidden="true">&rarr;</span>
+<div class="fb">Floor decision<small id="introCtl">action policy</small></div><span class="fa" aria-hidden="true">&rarr;</span>
+<div class="fb out"><span class="pill w">WAIT</span><span class="pill b">&#9679; BACKCHANNEL</span><span class="pill s">&#9650; SPEAK</span></div></div></div>
+<div class="modebox" id="modeBox"><b class="mode" id="modeName">–</b><span id="modeTxt"></span></div>
+<main>
+  <section>
+    <div class="strip wait" id="strip" role="status" aria-live="polite"><span class="ic" id="stripIc">–</span><div><div class="tt" id="stripTt">Waiting to start</div><div class="sb" id="stripSb">Press Start to replay a meeting, or use live microphones.</div></div></div>
+    <div class="card now" style="margin-bottom:12px"><div class="cardt">What is happening now?<button type="button" class="help" data-tip="Plain-language summary written by fixed rules from the numbers on this page. It is not a language model and not an interpretation of what people mean." aria-label="About this summary">?</button></div>
+      <ul id="nowList"><li>Nothing yet.</li></ul></div>
+    <details class="card how" open style="margin-bottom:12px"><summary>How to read this display</summary>
+      <ul>
+        <li><i class="sw" style="background:rgba(var(--heat),.9)"></i><span><b>Blue blocks = future activity.</b> Four stripes per person (0&ndash;200, 200&ndash;600, 600&ndash;1200, 1200&ndash;2000 ms ahead). Darker = more likely that this person will be speaking in that future interval.</span></li>
+        <li><i class="sw" style="background:var(--voice)"></i><span><b>Dark band = speaking now.</b> This person is speaking in the current audio.</span></li>
+        <li><svg width="16" height="14"><path d="M8 1 L15 13 L1 13 Z" fill="var(--speak)"/></svg><span><b>Triangle = SPEAK</b> was selected: a possible floor opportunity.</span></li>
+        <li><svg width="16" height="14"><circle cx="8" cy="7" r="6" fill="var(--bc)"/></svg><span><b>Circle = BACKCHANNEL</b> was selected: a possible brief-acknowledgement opportunity.</span></li>
+        <li><b style="width:16px;text-align:center">~</b><span><b>Uncertainty line</b> = how unsure the predictor is. About 1 bit = very unsure (like a coin flip); near 0 = confident.</span></li>
+        <li><b style="width:16px;text-align:center">ms</b><span><b>Latency</b> = time from receiving a 100 ms audio chunk to having the policy's decision. It must stay under 100 ms to keep up.</span></li>
+      </ul>
+      <div class="tech">Technical: 100 ms steps; frozen causal FA Predictor; selected actions only fire while that person is silent, then that lane stays quiet for 1.5 s. <span id="thrNote"></span></div>
+    </details>
+    <div id="lanes"></div>
+    <div class="note">Each lane shows what the system would do <em>as that participant</em> (the evaluation's pseudo-agent view). Frozen models; nothing is tuned here. The page shows what was <em>selected</em>, not whether it was appropriate.</div>
+    <div class="warn" id="kwarn" hidden>More than 5 participants: outside the FA Predictor's training range (≤5 speakers).</div>
+    <div id="err"></div>
+  </section>
+  <aside>
+    <div class="card arch" style="margin-bottom:12px"><div class="cardt">How the system is built</div>
+      <div class="flow"><div class="fb">Microphones<small>or a replayed meeting</small></div><span class="fa" aria-hidden="true">&darr;</span>
+      <div class="fb">FA Predictor<small>causal future activity; sees only the past, 100 ms updates</small></div><span class="fa" aria-hidden="true">&darr;</span>
+      <div class="fb" id="archCtl">Action policy</div><span class="fa" aria-hidden="true">&darr;</span>
+      <div class="fb out"><span class="pill w">WAIT</span><span class="pill b">BACKCHANNEL</span><span class="pill s">SPEAK</span></div></div></div>
+    <div class="card">
+      <div class="cardt">Real-time status<button type="button" class="help" data-tip="Latency: time from receiving a 100 ms audio chunk to having the policy decision. The deadline is 100 ms, one step." aria-label="About latency">?</button></div>
+      <div class="rtbox"><div class="rt"><span class="big"><span id="latNow">–</span></span> <span style="font-size:15px;font-weight:500;color:var(--muted)">ms</span> <span class="status ok" id="dl"><span id="dlIcon">✓</span> <span id="dlTxt">Within 100-ms deadline</span></span></div></div>
+      <div class="diag"><div class="dt">Diagnostics</div>
+      <canvas id="latCv" height="110" aria-label="Latency over the last 60 seconds against the 100 ms deadline"></canvas>
+      <table>
+        <tr><td>median (last 60 s)</td><td id="lMed">–</td></tr>
+        <tr><td>p95 (last 60 s)</td><td id="lP95">–</td></tr>
+        <tr><td>max (last 60 s)</td><td id="lMax">–</td></tr>
+        <tr><td>FA Predictor + policy compute</td><td id="lComp">–</td></tr>
+        <tr><td>deadline misses (this run)</td><td id="lMiss">0</td></tr>
+        <tr><td>steps / elapsed</td><td id="lSteps">0</td></tr>
+        <tr id="rInd" hidden><td>mic input delay (driver-reported)</td><td id="lInd">–</td></tr>
+        <tr id="rDrift" hidden><td>clock drift (mic vs mic)</td><td id="lDrift">–</td></tr>
+      </table>
+      </div>
+      <div class="note" id="liveNote" hidden>Live modes: audio is processed in memory and is <b>not</b> stored unless "also record the audio" is ticked; otherwise only per-step numbers (probabilities, decisions, latency) are logged.</div>
+      <div class="note">Latency = decision ready − instant the 100 ms chunk's last sample was available. Deadline = 100 ms (one step). Replay is paced to the wall clock.</div>
+    </div>
+    <div class="card" style="margin-top:12px" id="sumCard" hidden>
+      <div style="font-weight:650;margin-bottom:6px">Run summary</div><div id="sum" class="read"></div>
+    </div>
+  </aside>
+</main>
+<audio id="au" preload="auto"></audio>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let meta=null, steps=[], lanes=[], dirty=false, state="idle", lastLat=[];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fmt(x,d=1){return (x==null||isNaN(x))?"–":x.toFixed(d)}
+function setState(s,txt){state=s;const c=$("stChip");c.className="chip "+(s==="running"?"run":s==="error"?"err":"");$("stTxt").textContent=txt;
+  $("halt").disabled=(s!=="running");if(s!=="running"){try{$("au").pause()}catch(e){}}syncControls()}
+async function init(){
+  const r=await (await fetch("/api/meetings")).json();
+  const sel=$("meeting");r.meetings.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=m.label;sel.appendChild(o)});
+  sel.value=r.default;
+  if(r.mic){let o=$("micOpt");o.disabled=false;o.textContent="Live microphones: "+((r.mic_names||[]).join(", ")||"detected")+((r.mic_names||[]).length<2?" (a silent lane is added)":"");o=$("mixOpt");o.disabled=false;o.textContent="Microphone + replayed speaker"}
+  const q=new URLSearchParams(location.search);
+  connect();
+  if(q.get("auto")){sel.value=q.get("auto");if(q.get("kind")){$("kind").value=q.get("kind")}if(q.get("con")){$("con").checked=true}if(q.get("aud")){$("aud").checked=true}syncControls();$("dur").value=q.get("dur")||60;setTimeout(start,400)}
+}
+function connect(){
+  const es=new EventSource("/events");
+  es.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==="state"){ if(m.meta&&(!meta||JSON.stringify(m.meta)!==JSON.stringify(meta)))newMeta(m.meta);
+      if(m.state==="running")setState("running","running");else if(m.state==="finished")setState("finished","finished");else if(m.state==="stopped")setState("stopped","stopped");
+      else if(m.state==="error"){setState("error","error");$("err").textContent=m.error||""}else setState("idle","idle");
+      if(m.summary)showSummary(m.summary);}
+    else if(m.type==="meta"){newMeta(m.meta)}
+    else if(m.type==="step"){audioSync(m);steps.push(m);if(steps.length>1300)steps.shift();dirty=true;}};
+  es.onerror=()=>setState("error","server not reachable");
+}
+function audioSync(m){if(!audWant)return;const au=$("au");
+  if(au.paused){au.currentTime=m.t;au.play().catch(()=>{})}else if(Math.abs(au.currentTime-m.t)>0.3){au.currentTime=m.t}}
+function newMeta(mt){meta=mt;steps=[];lastLat=[];$("err").textContent="";$("sumCard").hidden=true;$("srcChip").textContent="source: "+mt.source;$("kwarn").hidden=!mt.warn_k;buildLanes();updateMode();dirty=true}
+function buildLanes(){
+  const L=$("lanes");L.innerHTML="";lanes=[];
+  meta.names.forEach((n,i)=>{
+    const d=document.createElement("div");d.className="card lane";
+    d.innerHTML=`<div class="lh"><span class="nm">${n}</span><span class="badge quiet" id="st${i}">SILENT</span><span class="badge wait" id="bd${i}">WAIT</span><span class="ulab" id="ul${i}"></span><span class="read" id="vt${i}"></span>${meta.live&&meta.live[i]?`<span class="lvl" title="Input level of this microphone (dBFS)"><i id="lb${i}"></i></span><span class="read" id="lt${i}"></span>`:""}</div>
+    <div class="lane-body"><canvas id="cv${i}" height="150"></canvas>
+    <div class="read" id="rd${i}"></div></div>`;
+    L.appendChild(d);lanes.push({cv:d.querySelector("canvas"),rd:d.querySelector("#rd"+i),bd:d.querySelector("#bd"+i),st:d.querySelector("#st"+i),ul:d.querySelector("#ul"+i),vt:d.querySelector("#vt"+i),lb:d.querySelector("#lb"+i),lt:d.querySelector("#lt"+i)});
+  });
+}
+function liveKind(){return $("kind").value!=="replay"}
+function syncControls(){const L=liveKind();$("conLab").hidden=!L;$("liveNote").hidden=!L;$("recLab").hidden=!L;$("audLab").hidden=false;$("go").disabled=(state==="running")||(L&&!$("con").checked)}
+$("kind").onchange=()=>{syncControls();updateMode()};$("con").onchange=syncControls;
+let audWant=false;
+function start(){
+  const kind=$("kind").value;if(liveKind()&&!$("con").checked)return;
+  const q={kind:kind,meeting:$("meeting").value,start:+$("start").value,dur:+$("dur").value};const lab=$("lab").value.trim();
+  const au=$("au");au.pause();audWant=$("aud").checked&&kind!=="mic";
+  if(audWant){au.src="/api/audio?"+new URLSearchParams(Object.assign({},q,{speaker:0}));au.load()}
+  fetch("/api/start",{method:"POST",body:JSON.stringify(Object.assign({},q,{label:lab,record:liveKind()&&$("rec").checked}))});
+  setState("running","starting…");
+}
+$("go").onclick=start;$("halt").onclick=()=>fetch("/api/stop",{method:"POST",body:"{}"});
+function showSummary(s){$("sumCard").hidden=false;
+  $("sum").innerHTML=`${s.steps} steps (${s.seconds.toFixed(0)} s), ${s.fires} decisions fired<br>latency median ${s.median.toFixed(1)} / p95 ${s.p95.toFixed(1)} / p99 ${s.p99.toFixed(1)} / max ${s.max.toFixed(1)} ms<br>compute median ${s.compute_median.toFixed(1)} ms<br><b>deadline misses: ${s.misses}</b> of ${s.steps}<br><span style="color:var(--muted)">log: ${s.log}</span>`}
+function sizeCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute("height");
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);return [g,w,h]}
+function drawLane(i){
+  const ln=lanes[i],[g,W,H]=sizeCanvas(ln.cv);g.clearRect(0,0,W,H);
+  const win=+$("win").value*10,GUT=70,x0=GUT,x1=W-18,pw=x1-x0,n=steps.length,s0=Math.max(0,n-win);
+  const ink2=css("--ink2"),grid=css("--grid"),heat=css("--heat"),voice=css("--voice"),speak=css("--speak"),bc=css("--bc");
+  const xs=idx=>x0+(idx-(n-win))/win*pw, sw=pw/win;
+  g.font="11px system-ui";g.fillStyle=ink2;g.textBaseline="middle";
+  const labs=["0–200","200–600","600–1200","1200–2000"];
+  for(let b=0;b<4;b++){const y=4+b*13;g.fillStyle=ink2;g.fillText(labs[b]+" ms",2,y+6);
+    for(let k=s0;k<n;k++){const p=steps[k].p[i][b];g.fillStyle=`rgba(${heat},${Math.min(1,p)})`;g.fillRect(xs(k),y,Math.ceil(sw)+0.5,11)}
+    g.strokeStyle=grid;g.strokeRect(x0+.5,y+.5,pw-1,10)}
+  const ya=60;g.fillStyle=ink2;g.fillText("speaking",2,ya+7);
+  g.strokeStyle=grid;g.strokeRect(x0+.5,ya+.5,pw-1,13);
+  for(let k=s0;k<n;k++)if(steps[k].voiced[i]){g.fillStyle=voice;g.fillRect(xs(k),ya,Math.ceil(sw)+0.5,14)}
+  const yu=82,hu=34;g.fillStyle=ink2;g.fillText("uncertainty",2,yu+9);g.fillText("1 bit",2,yu+22);
+  g.strokeStyle=grid;g.strokeRect(x0+.5,yu+.5,pw-1,hu);
+  g.beginPath();g.strokeStyle=ink2;g.lineWidth=1.4;
+  for(let k=s0;k<n;k++){const u=Math.min(1,steps[k].unc[i]),x=xs(k)+sw/2,y=yu+hu-u*hu;k===s0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();g.lineWidth=1;
+  const yd=124;g.fillStyle=ink2;g.fillText("decisions",2,yd+10);g.strokeStyle=grid;g.strokeRect(x0+.5,yd+.5,pw-1,20);
+  for(let k=s0;k<n;k++){const a=steps[k].action[i];if(!a)continue;const x=xs(k)+sw/2;
+    g.strokeStyle=a===2?speak:bc;g.globalAlpha=.35;g.beginPath();g.moveTo(x,2);g.lineTo(x,yd);g.stroke();g.globalAlpha=1;
+    g.fillStyle=a===2?speak:bc;g.beginPath();
+    if(a===2){g.moveTo(x,yd+2);g.lineTo(x+7,yd+18);g.lineTo(x-7,yd+18);g.closePath()}else g.arc(x,yd+10,7,0,6.3);
+    g.fill()}
+  g.fillStyle=ink2;g.textBaseline="alphabetic";g.textAlign="center";
+  for(let s=0;s<=win/10;s+=Math.max(1,Math.round(win/100)*5)){const k=n-1-s*10;if(k<0)break;g.fillText("-"+s+"s",xs(k)+sw/2,H-1)}
+  g.textAlign="start";
+  const c=steps[n-1];if(!c)return;
+  let recent=0;for(let k=n-1;k>=Math.max(0,n-15);k--)if(steps[k].action[i]){recent=steps[k].action[i];break}
+  const talking=c.voiced[i];
+  ln.st.className="badge "+(talking?"talk":"quiet");ln.st.textContent=talking?"\u25CF SPEAKING NOW":"SILENT";
+  ln.bd.className="badge "+(recent===2?"speak":recent===1?"bc":"wait");
+  ln.bd.textContent=recent===2?"\u25B2 SPEAK":recent===1?"\u25CF BACKCHANNEL":"WAIT";
+  const ub=uband(c.unc[i]);ln.ul.className="ulab "+ub.cls;ln.ul.textContent=ub.txt+" uncertainty";
+  ln.vt.textContent="";
+  const HLP=(t)=>`<button type="button" class="help" data-tip="${t}" aria-label="${t}">?</button>`;
+  const bar=(lab,v,thr,help)=>`<div class="row"><span class="lab">${lab}${help?HLP(help):""}</span><span class="bar"><i style="width:${Math.min(100,v*100)}%"></i>${thr!=null?`<span class="tick" style="left:${thr*100}%"></span>`:""}</span><span class="val">${v.toFixed(2)}</span></div>`
+  ln.rd.innerHTML=bar("P(speak)",c.probs[i][2],meta.speak,"Policy score for SPEAK. The black tick is the threshold: the action can fire only above it.")+bar("P(backchan.)",c.probs[i][1],meta.bc,"Policy score for BACKCHANNEL. The black tick is the threshold.")+
+    meta.horizons.map((h,b)=>bar("ahead "+h.replace(" ms",""),c.p[i][b],null,b===0?"Future activity: probability that this person is speaking in that future interval (ms ahead).":null)).join("")+
+    `<div class="row"><span class="lab">uncertainty${HLP("How unsure the predictor is, in bits. About 1 bit = very unsure, near 0 = confident.")}</span><span class="val" style="width:auto">${c.unc[i].toFixed(2)} bits</span></div>`;
+}
+function drawLat(){
+  const [g,W,H]=sizeCanvas($("latCv"));g.clearRect(0,0,W,H);
+  const N=600,s=steps.slice(-N),ink2=css("--ink2"),grid=css("--grid"),bad=css("--bad"),acc=css("--accent");
+  const ymax=Math.max(120,...s.map(x=>x.lat))*1.05,y=v=>H-14-(v/ymax)*(H-18);
+  g.font="11px system-ui";g.fillStyle=ink2;
+  g.strokeStyle=bad;g.setLineDash([5,4]);g.beginPath();g.moveTo(0,y(100));g.lineTo(W,y(100));g.stroke();g.setLineDash([]);g.fillStyle=bad;g.fillText("100 ms deadline",4,y(100)-3);
+  g.strokeStyle=grid;g.beginPath();g.moveTo(0,y(0));g.lineTo(W,y(0));g.stroke();
+  g.beginPath();g.strokeStyle=acc;g.lineWidth=1.5;s.forEach((v,k)=>{const x=k/(N-1)*W+W*(1-s.length/N);k?g.lineTo(x,y(v.lat)):g.moveTo(x,y(v.lat))});g.stroke();g.lineWidth=1;
+  g.fillStyle=bad;s.forEach((v,k)=>{if(v.miss){const x=k/(N-1)*W+W*(1-s.length/N);g.beginPath();g.arc(x,y(v.lat),3,0,6.3);g.fill()}});
+  g.fillStyle=ink2;g.fillText("last 60 s",W-52,H-2);
+}
+function updateLatText(){
+  const c=steps[steps.length-1];if(!c)return;
+  $("latNow").textContent=c.lat.toFixed(1);
+  const bad=c.lat>100;const d=$("dl");d.className="status "+(bad?"bad":"ok");$("dlIcon").textContent=bad?"✕":"✓";$("dlTxt").textContent=bad?"DEADLINE MISS (>100 ms)":"Within 100-ms deadline";
+  const l=steps.slice(-600).map(x=>x.lat).sort((a,b)=>a-b),q=p=>l[Math.min(l.length-1,Math.floor(p*l.length))];
+  $("lMed").textContent=fmt(q(.5))+" ms";$("lP95").textContent=fmt(q(.95))+" ms";$("lMax").textContent=fmt(l[l.length-1])+" ms";
+  $("lComp").textContent=fmt(c.s1+c.ctrl)+" ms (FA "+fmt(c.s1)+" + policy "+fmt(c.ctrl)+")";
+  if(meta&&meta.live){const rec=steps.slice(-20);
+    meta.live.forEach((lv,i)=>{if(!lv||!lanes[i]||!lanes[i].lb)return;const v=c.lvl[i];lanes[i].lb.style.width=Math.max(0,Math.min(100,(v+60)/60*100))+"%";
+      const quiet=rec.length>=15&&rec.every(x=>x.lvl[i]<-85);lanes[i].lt.className=quiet?"read nosig":"read";lanes[i].lt.textContent=quiet?"⚠ no signal – check the microphone (mute button / cable / input)":fmt(v,0)+" dBFS"})}
+  $("rInd").hidden=c.ind==null;if(c.ind!=null)$("lInd").textContent=c.ind.toFixed(1)+" ms";
+  const dr=[...steps].reverse().find(x=>x.drift);const live=meta&&meta.live?meta.live.filter(Boolean).length:0;
+  $("rDrift").hidden=!(live>=2);if(live>=2){if(dr){const pr=Object.values(dr.drift.pairs);const w=pr.reduce((a,b)=>Math.abs(b.offset_ms)>Math.abs(a.offset_ms)?b:a);$("lDrift").textContent=w.offset_ms.toFixed(1)+" ms accumulated ("+w.ppm.toFixed(1)+" ppm)"}else $("lDrift").textContent="estimating (needs ~2 min)"}
+  $("lMiss").textContent=c.misses;$("lSteps").textContent=steps.length+" / "+c.t.toFixed(0)+" s";
+}
+
+function uband(u){return u<0.35?{txt:"Low",cls:"u1"}:u<0.75?{txt:"Medium",cls:"u2"}:{txt:"High",cls:"u3"}}
+const MODES={replay:["REPLAY","A recorded meeting is played back in real time through the same pipeline. No microphone is used."],
+ mic:["LIVE MICROPHONES","Each microphone is one participant. Audio is processed in memory and is not stored unless recording is ticked."],
+ mixed:["MICROPHONE + REPLAY","A live microphone plus a replayed speaker from a recorded meeting."],
+ recorded:["RECORDED RUN","Not the live system. Read-only playback of a saved log; no audio, no microphone, no computation is happening now."]};
+function updateMode(){
+  let k=meta&&meta.kind?meta.kind:(document.getElementById("kind")?document.getElementById("kind").value:"replay");if(!MODES[k])k="replay";
+  const rec=k==="recorded",m=MODES[k];
+  $("modeName").textContent=m[0];$("modeTxt").textContent=m[1]+(rec?" Looking at a screenshot of this page does not show the live system.":"");
+  $("modeBox").className="modebox"+(rec?" recorded":"");document.body.classList.toggle("rec-page",rec);
+  $("modeChip").textContent="mode: "+m[0].toLowerCase();
+  const POL=v=>"GB Policy";const cv=meta&&meta.controller?meta.controller:null,note=meta&&meta.controller_note?" ("+meta.controller_note+")":"";
+  const ct=cv?"Action policy: "+POL(cv)+note:"Action policy: not recorded in this log";
+  $("ctlChip").textContent=ct;$("introCtl").textContent=cv?POL(cv):"action policy";$("archCtl").innerHTML=(cv?POL(cv):"Action policy")+"<small>frozen, learned</small>";
+  if(meta&&meta.speak!=null)$("thrNote").textContent="Thresholds: SPEAK if P(speak) > "+meta.speak+", BACKCHANNEL if P(backchannel) > "+meta.bc+" (frozen).";
+}
+function nameList(a){return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function updateNow(){
+  if(!meta||!steps.length)return;const n=steps.length,c=steps[n-1],N=meta.names,L=[];
+  const talk=N.filter((_,i)=>c.voiced[i]);
+  L.push(talk.length?nameList(talk)+(talk.length>1?" are speaking at the same time.":" is speaking now."):"Nobody is speaking.");
+  N.forEach((nm,i)=>{if(!c.voiced[i]||L.length>3)return;L.push(c.p[i][0]>=0.5?"The predictor expects "+nm+" to continue.":"The predictor thinks "+nm+" may be about to pause.")});
+  let best=null;N.forEach((nm,i)=>{if(c.voiced[i])return;const past=steps.slice(Math.max(0,n-15),Math.max(1,n-10));const base=past.reduce((a,x)=>a+x.p[i][1],0)/past.length;const rise=c.p[i][1]-base;
+    if(rise>=0.15&&c.p[i][1]>=0.25&&(!best||rise>best.rise))best={nm,rise,v:c.p[i][1]}});
+  if(best)L.push(best.nm+" has increasing near-future activity (200\u2013600 ms ahead: "+Math.round(best.v*100)+"%).");
+  let rec=null;for(let k=n-1;k>=Math.max(0,n-15)&&!rec;k--)N.forEach((nm,i)=>{if(!rec&&steps[k].action[i])rec={a:steps[k].action[i],nm}});
+  L.push(rec?"Policy action: "+(rec.a===2?"\u25B2 SPEAK":"\u25CF BACKCHANNEL")+" selected in "+rec.nm+"'s lane.":"Policy action: WAIT.");
+  L.push("Decision produced in "+c.lat.toFixed(0)+" ms \u2014 "+(c.lat>100?"over the 100-ms deadline.":"within the 100-ms deadline."));
+  const ul=$("nowList");ul.innerHTML="";L.forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+  const st=$("strip");
+  if(rec){const sp=rec.a===2;st.className="strip "+(sp?"speak":"bc");$("stripIc").textContent=sp?"\u25B2":"\u25CF";$("stripTt").textContent=sp?"SPEAK":"BACKCHANNEL";
+    $("stripSb").textContent=sp?"The policy detected a possible floor opportunity (selected in "+rec.nm+"'s lane). This is a selection, not a judgement that it is correct.":"The policy selected a brief-acknowledgement opportunity (in "+rec.nm+"'s lane). This is a selection, not a judgement that it is correct."}
+  else{st.className="strip wait";$("stripIc").textContent="\u25CB";$("stripTt").textContent="WAIT";$("stripSb").textContent="The policy is staying out of the floor."}
+}
+function frame(){ if(dirty&&meta&&steps.length){dirty=false;for(let i=0;i<meta.K;i++)drawLane(i);drawLat();updateLatText();updateNow()} requestAnimationFrame(frame)}
+$("win").onchange=()=>{dirty=true};window.addEventListener("resize",()=>{dirty=true});
+syncControls();init();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

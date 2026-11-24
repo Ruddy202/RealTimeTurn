@@ -1,0 +1,18 @@
+{
+  "temporal": {
+    "speak": 0.7,
+    "backchannel": 0.02
+  },
+  "sa": {
+    "speak": 0.5,
+    "backchannel": 0.18
+  },
+  "sa_audio": {
+    "speak": 0.5,
+    "backchannel": 0.08
+  },
+  "sa_text": {
+    "speak": 0.5,
+    "backchannel": 0.18
+  }
+}

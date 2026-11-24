@@ -1,0 +1,141 @@
+# Reproducing the experiments
+
+Set the data locations once (see the README), then run the stages below from the repository root. Every script accepts `--data-dir`, `--results-dir`, `--ami-root` and `--alimeeting-root` in place of the environment variables. Scripts without options take the positional arguments shown below, or none. Importing a script does not run it. The stage order follows the inputs and outputs of each script.
+
+The corpora must be obtained from their official sources. Training the neural models needs a CUDA GPU; evaluation of the released checkpoints and the demo run on a CPU or GPU.
+
+## 1. Data preparation
+
+```
+python scripts/data/audit_ami.py --ami-dir $RTT_AMI_ROOT
+python scripts/data/audit_alimeeting.py --ali-dir $RTT_ALIMEETING_ROOT
+python scripts/data/build_va.py --workers 12        # 50 Hz voice-activity labels and manifest
+python scripts/data/build_events.py                 # turn-taking events
+```
+
+`configs/exclusions.json` lists the two meetings that are excluded from all experiments (AMI IS1003b, AliMeeting R1019_M4056); the data scripts combine it with the exclusions found by the audit. Manifest paths keep the `AMI_Dataset/` and `AliMeeting_Dataset/` prefixes, which are resolved against `RTT_AMI_ROOT` and `RTT_ALIMEETING_ROOT`; the directory layout below those roots is the one of the official downloads.
+
+## 2. FA Predictor
+
+```
+python scripts/fa/build_features.py --workers 12
+python scripts/fa/train.py --name fa_reference --iters 8000
+python scripts/fa/train.py --name fa_long --iters 24000
+python scripts/fa/run_baselines.py --workers 12     # rule baselines on the development meetings
+python scripts/fa/compare_dev.py                    # development comparison of the two runs
+cp -r $RTT_DATA_DIR/models/fa/fa_long $RTT_DATA_DIR/models/fa/fa_predictor
+python scripts/fa/evaluate_test.py                  # single evaluation on the test meetings
+python scripts/fa/summary.py --split test
+bash scripts/fa/run_ablations.sh                    # feature ablations
+python scripts/fa/ablation.py
+```
+
+## 3. GB Policy
+
+```
+python scripts/gb/cache_fa_outputs.py --splits dev
+python scripts/gb/build_pseudo_agent.py --split dev
+python scripts/gb/tune_baseline.py
+python scripts/gb/tune_dev.py
+python scripts/gb/build_dev_features.py
+python scripts/gb/nested_select.py                  # nested out-of-fold selection on the development meetings
+python scripts/gb/fit.py                            # fits the policy on all development meetings
+```
+
+## 4. Temporal, SA, SA + Audio and SA + Text policies
+
+```
+for fold in 0 1 2 3 4; do python scripts/fa/train_fold.py --fold $fold; done     # out-of-fold FA Predictor outputs
+python scripts/policy/make_split.py
+python scripts/policy/build_dev_targets.py
+python scripts/policy/build_dev_inputs.py
+python scripts/policy/build_dev_labels.py
+python scripts/policy/build_train_tables.py
+python scripts/policy/build_evidence.py
+python scripts/policy/build_next_onset.py
+python scripts/policy/build_sa_targets.py
+
+for policy in temporal sa; do
+  python scripts/policy/train.py --policy $policy --mode select
+  python scripts/policy/select_epoch.py --policy $policy
+  python scripts/policy/train.py --policy $policy --mode final
+  python scripts/policy/score.py --policy $policy
+  python scripts/policy/evaluate.py --policy $policy
+done
+```
+
+SA + Audio needs the frozen XLS-R encoder (`RTT_XLSR_MODEL`):
+
+```
+python scripts/policy/extract_acoustic.py trainval
+python scripts/policy/extract_acoustic.py dev
+python scripts/policy/build_acoustic_tables.py
+python scripts/policy/train.py --policy sa_audio --mode select
+python scripts/policy/select_epoch.py --policy sa_audio
+python scripts/policy/train.py --policy sa_audio --mode final
+python scripts/policy/score.py --policy sa_audio
+python scripts/policy/evaluate.py --policy sa_audio --compare sa
+```
+
+SA + Text needs the streaming ASR and language model (`RTT_NEMOTRON_MODEL`, `RTT_QWEN_MODEL`); the text stages run in order:
+
+```
+python scripts/text/gate_audio.py trainval
+python scripts/text/extract_asr.py trainval 0 1
+python scripts/text/build_context.py build trainval
+python scripts/text/qwen_features.py extract
+python scripts/text/build_tables.py pca
+python scripts/text/build_tables.py assemble trainval
+python scripts/text/build_tables.py stats
+python scripts/policy/train.py --policy sa_text --mode select      # then select_epoch, final, score, evaluate as above
+```
+
+Operating points (speak and backchannel thresholds) selected on the development meetings are stored in `configs/operating_points.json`.
+
+## 5. Held-out evaluation
+
+```
+python scripts/gb/cache_fa_outputs.py --splits test --allow_test
+python scripts/gb/build_pseudo_agent.py --split test
+python scripts/heldout/build_labels.py test
+python scripts/heldout/infer.py test
+python scripts/heldout/evaluate.py test
+```
+
+## 6. Rating study
+
+```
+python scripts/study/analyse.py --ratings data/study/ratings.csv
+```
+
+## 7. Timing and demo
+
+```
+python scripts/timing/benchmark.py --label "machine name" --meetings ami:ES2003a alimeeting:R8001_M8004
+python scripts/demo/serve.py --port 8791
+```
+
+## Verification status
+
+What has been checked, and what has not. Each stage was checked on its own, starting from the stored outputs of the preceding stage; the stages were not chained from the raw corpora.
+
+Checked:
+
+- The released checkpoints load with exact key and shape matching (`torch.load(..., weights_only=True)`).
+- Re-scoring the development meetings with the released Temporal, SA, SA + Audio and SA + Text checkpoints reproduces the stored scores (largest absolute difference 8e-7, batch-size rounding; identical for SA + Audio and SA + Text).
+- The evaluator reproduces the stored SA Policy result exactly (decoder grid, selected operating point, paired comparisons, controls).
+- Short smoke-training runs of `scripts/policy/train.py` for all four policies produce the same weights, EMA weights, feature statistics and scores as the reference implementation of each policy.
+- `scripts/gb/fit.py` refits the GB Policy from the development tables and the stored selection results and gives the same thresholds and identical predictions on all development rows.
+- The live engine produces bit-identical decisions to the reference implementation on 2,400 steps of AMI and AliMeeting audio, and `scripts/verify.py` passes on a clean installation. A weights archive with a wrong hash is refused.
+- `scripts/data/audit_ami.py` and `scripts/data/audit_alimeeting.py` reproduce the stored meeting tables byte for byte, and `scripts/data/build_events.py` reproduces the stored event tables.
+- `build_dev_targets`, `build_dev_inputs`, `build_dev_labels`, `build_train_tables`, `build_next_onset`, `build_evidence`, `build_sa_targets` and `scripts/gb/build_dev_features.py` reproduce the stored arrays exactly; `scripts/heldout/build_labels.py dev` reproduces the stored development labels and audit; `make_split.py` reproduces the stored meeting split.
+- `scripts/study/analyse.py` reproduces the reported rating-study statistics from `data/study/ratings.csv`.
+
+Not re-run end to end for this release:
+
+- A complete retraining of any model from the raw corpora.
+- Voice-activity labelling of the audio (`build_va.py`), feature extraction, FA Predictor training, the nested GB selection, the audio/ASR/Qwen feature extraction, held-out inference and evaluation, and the timing benchmark. These scripts were restored with configurable paths and were checked to compile, import without side effects and print `--help` where they take options; the stage order above follows their inputs and outputs and has not been executed in sequence.
+
+## Identifiers kept for compatibility
+
+Some names come from the experiment records and are kept so that stored results and checkpoints stay readable by the scripts: result and file names such as `P3C_QWEN_INVARIANCE.json`, the GB variant keys `v2` and `F46_2b`, the manifest column `split_std`, and the run names stored inside checkpoint files (for example `P1-SUP-T10` for the SA Policy). The table in [weights/README.md](../weights/README.md) maps each checkpoint file to its policy.

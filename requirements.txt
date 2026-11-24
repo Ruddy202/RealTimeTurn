@@ -1,0 +1,11 @@
+torch>=2.7
+torchaudio>=2.7
+numpy>=2.0
+pandas>=2.2
+scipy>=1.11
+scikit-learn>=1.9
+joblib>=1.4
+soundfile>=0.12
+silero-vad>=5
+sounddevice>=0.4
+pyarrow>=15

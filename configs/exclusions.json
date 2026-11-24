@@ -1,0 +1,8 @@
+{
+  "AMI": {
+    "IS1003b": "four headset files are nearly the same signal (inter-channel waveform correlation 0.754); excluded from all experiments"
+  },
+  "AliMeeting": {
+    "R1019_M4056": "speaker SPK4059 is not found on any channel; excluded from all experiments"
+  }
+}

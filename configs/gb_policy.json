@@ -1,0 +1,6 @@
+{
+  "thresholds": {"speak": 0.3, "bc": 0.15},
+  "persistence_steps": 1,
+  "entropy_gate": null,
+  "refractory_steps": 15
+}
