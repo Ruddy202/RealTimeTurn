@@ -44,7 +44,23 @@ Meetings from AMI and AliMeeting have distinct roles in the released policy pipe
 
 ## Results
 
-Held-out meetings, as reported in the paper. Intervals are 95% meeting-level bootstrap intervals.
+All results are on held-out meetings, as reported in the paper. Intervals are 95% intervals.
+
+### FA Predictor
+
+| | AMI (24 meetings) | AliMeeting (20 meetings) |
+|---|---|---|
+| Future-activity AUPRC | 0.823 [0.802, 0.843] | 0.855 [0.835, 0.875] |
+| Best rule-baseline AUPRC | 0.620 | 0.709 |
+| Shift/hold AUROC at 0 / 200 / 500 / 1000 ms | 0.781 / 0.822 / 0.842 / 0.835 | 0.828 / 0.838 / 0.838 / 0.831 |
+| Next-speaker top-1 accuracy at 500 ms | 0.620 [0.588, 0.650] | 0.811 [0.693, 0.906] |
+| Chance level for next-speaker accuracy | 0.34 | 0.72 |
+
+These come from the single held-out FA Predictor evaluation performed after the model was frozen. The best rule baseline is the best of three rule baselines (speaker change, release plus a delay, silence threshold). On AMI the next-speaker accuracy is clearly above chance. On AliMeeting its interval includes the chance level (and a rule baseline reaches 0.792), so that metric does not show an advantage.
+
+### Action policies
+
+Intervals are meeting-level bootstrap intervals.
 
 | | GB Policy | SA Policy | SA − GB |
 |---|---|---|---|
@@ -53,7 +69,6 @@ Held-out meetings, as reported in the paper. Intervals are 95% meeting-level boo
 | False starts per agent-hour | 16.90 | 4.06 | −12.84 (about 76% fewer) |
 | Macro-F1, legacy corpus-event evaluation | 0.305 | 0.262 | −0.042 [−0.055, −0.028] |
 
-- **FA Predictor** (future-activity AUPRC): 0.823 on AMI, 0.855 on AliMeeting.
 - **The ordering depends on the evaluation.** The SA Policy is better under the primary plausibility-filtered evaluation; the legacy corpus-event evaluation orders the two policies the other way. Neither is presented as universally superior.
 - **Human study** (12 raters, English and Mandarin, 120 clips of emitted decisions): mean rating difference SA − GB of −0.29 on a 5-point scale, 95% CI [−0.80, 0.21]. There is no reliable overall difference.
 - **Real-time latency** (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included.
