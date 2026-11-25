@@ -1,12 +1,40 @@
+<div align="center">
+
 # RealTimeTurn
 
-An inspectable real-time system for causal multiparty turn-taking: floor awareness and action selection for a voice agent that joins a group conversation.
+### An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection
+
+Rutherford A. Patamia<sup>1</sup> &nbsp;·&nbsp; Tianyuan Liu<sup>1</sup> &nbsp;·&nbsp; Ming Liu<sup>1</sup> &nbsp;·&nbsp; Wei Luo<sup>1</sup> &nbsp;·&nbsp; Ye Zhu<sup>2</sup> &nbsp;·&nbsp; Akan Cosgun<sup>3</sup>
+
+<sup>1</sup> School of Information Technology, Deakin University, Melbourne, VIC, Australia &nbsp;·&nbsp; <sup>2</sup> Frontier AI Limited, Hong Kong SAR &nbsp;·&nbsp; <sup>3</sup> Arm, Cambridge, United Kingdom
+
+**[Overview](#overview)** &nbsp;·&nbsp; **[Results](#results)** &nbsp;·&nbsp; **[Installation](#installation)** &nbsp;·&nbsp; **[Weights](#weights)** &nbsp;·&nbsp; **[Demo](#demo)** &nbsp;·&nbsp; **[Reproducing](#reproducing-the-results)** &nbsp;·&nbsp; **[Citation](#citation)**
+
+[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Weights: CC BY-SA 4.0](https://img.shields.io/badge/Weights-CC%20BY--SA%204.0-lightgrey.svg)](weights/ATTRIBUTION.md)
+[![Python 3.11 | 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776ab.svg?logo=python&logoColor=white)](#installation)
+
+</div>
+
+<p align="center">
+  <img src="docs/images/demo_ami_replay.png" alt="The RealTimeTurn live interface replaying an AMI meeting with the GB Policy: the selected action with a plain-language explanation, per-participant lanes with four future-activity bands, speech and uncertainty, a diagram of the system and a decision-latency panel" width="100%">
+</p>
+
+<p align="center"><em>The live interface replaying an AMI meeting with the GB Policy. Left: the selected action and an explanation, then per-participant lanes with four future-activity bands, current speech, uncertainty and action markers. Right: how the system is built, and decision latency against the 100 ms deadline. Meeting audio: AMI Meeting Corpus (CC BY 4.0); only model outputs are shown.</em></p>
+
+## Overview
 
 A voice agent in a meeting must keep deciding, from the audio heard so far, whether to **WAIT**, **BACKCHANNEL** (a brief acknowledgement) or **SPEAK**. With several people, this is harder than in a two-party dialogue: there are several possible floor holders, a pause may be a hold, a yield or a competing entry, and a mistimed action becomes an interruption. RealTimeTurn works causally, using only information available up to the current moment, and shows what it predicts and why it acts.
 
 ```
 multiparty audio → causal frontend → FA Predictor → action policy → WAIT / BACKCHANNEL / SPEAK
 ```
+
+<p align="center">
+  <img src="docs/images/architecture.png" alt="RealTimeTurn architecture: streaming input (replay, live or hybrid participant audio, 100 ms causal tick), causal frontend, future-activity predictor shared across participants, per-participant future activity, action policy selecting WAIT, BACKCHANNEL or SPEAK, and the live engine with UI, logging and real-time monitoring" width="100%">
+</p>
+
+<p align="center"><em>Architecture. Every 100 ms the causal frontend feeds the FA Predictor, and an action policy selects WAIT, BACKCHANNEL or SPEAK for a silent artificial participant. The live demo uses the GB Policy.</em></p>
 
 - **FA Predictor** (floor-awareness predictor): for every participant, estimates speech activity in four future windows up to 2 s ahead, with an uncertainty value.
 - **Action policy**: converts this causal state into an action for a silent artificial participant.
@@ -40,13 +68,13 @@ The live demo keeps the GB Policy. The SA Policy is better under the primary aut
 | [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) | English | multiparty meetings |
 | [AliMeeting](https://www.openslr.org/119/) | Mandarin | multiparty meetings |
 
-Meetings from AMI and AliMeeting have distinct roles in the released policy pipeline. The SA Policy and its variants use 327 training meetings; 40 of them are held out to choose the training epoch, and the selected configuration is then trained under the frozen protocol. The GB Policy uses the separate 34-meeting development set, on which the operating points of the temporal policies are also chosen. Final policy evaluation uses 44 held-out meetings (24 AMI, 20 AliMeeting). Two meetings are excluded according to `configs/exclusions.json`. AMI and AliMeeting are not included in this repository; users must obtain them from their official sources under the original licences.
+Meetings from AMI and AliMeeting have distinct roles in the released policy pipeline. For the SA Policy, the training epoch is selected with 287 of the 327 training meetings used for fitting and 40 held out; the selected configuration is then retrained on all 327 training meetings to that epoch, and this final checkpoint is the one evaluated on the held-out meetings. The GB Policy uses the separate 34-meeting development set, on which the operating points of the temporal policies are also chosen. Final policy evaluation uses 44 held-out meetings (24 AMI, 20 AliMeeting). Two meetings are excluded according to `configs/exclusions.json`. AMI and AliMeeting are not included in this repository; users must obtain them from their official sources under the original licences.
 
 ## Results
 
 All results are on held-out meetings, as reported in the paper. Intervals are 95% intervals.
 
-### FA Predictor
+### 1. FA Predictor
 
 | | AMI (24 meetings) | AliMeeting (20 meetings) |
 |---|---|---|
@@ -58,9 +86,9 @@ All results are on held-out meetings, as reported in the paper. Intervals are 95
 
 These come from the single held-out FA Predictor evaluation performed after the model was frozen. The best rule baseline is the best of three rule baselines (speaker change, release plus a delay, silence threshold). On AMI the next-speaker accuracy is clearly above chance. On AliMeeting its interval includes the chance level (and a rule baseline reaches 0.792), so that metric does not show an advantage.
 
-### Action policies
+### 2. Action Policies
 
-Intervals are meeting-level bootstrap intervals.
+44 held-out meetings (24 AMI, 20 AliMeeting). Intervals are meeting-level bootstrap intervals.
 
 | | GB Policy | SA Policy | SA − GB |
 |---|---|---|---|
@@ -70,8 +98,17 @@ Intervals are meeting-level bootstrap intervals.
 | Macro-F1, legacy corpus-event evaluation | 0.305 | 0.262 | −0.042 [−0.055, −0.028] |
 
 - **The ordering depends on the evaluation.** The SA Policy is better under the primary plausibility-filtered evaluation; the legacy corpus-event evaluation orders the two policies the other way. Neither is presented as universally superior.
-- **Human study** (12 raters, English and Mandarin, 120 clips of emitted decisions): mean rating difference SA − GB of −0.29 on a 5-point scale, 95% CI [−0.80, 0.21]. There is no reliable overall difference.
-- **Real-time latency** (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included.
+
+### 3. Human Study
+
+Blind rating of emitted decisions: 12 raters (English and Mandarin) rated 120 clips of decisions made by the two policies.
+
+- Mean rating difference SA − GB: **−0.29** on a 5-point scale, 95% CI [−0.80, 0.21].
+- **There is no reliable overall difference**, so the study does not show a listener preference for either policy. The live demo therefore keeps the GB Policy.
+
+### 4. Real-Time Performance
+
+End-to-end decision latency (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included.
 
 ## Installation
 
