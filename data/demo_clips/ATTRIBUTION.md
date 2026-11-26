@@ -23,7 +23,7 @@ Indicated here as the licences require. For every channel the same sample range 
 | AMI ES2003a | 980.0 s to 1050.0 s | 70.0 s per channel (1,120,000 samples, 16 kHz, 16-bit mono) | `ES2003a.Headset-0.wav` to `ES2003a.Headset-3.wav` |
 | AliMeeting R8001_M8004 | 760.0 s to 830.0 s | 70.0 s per channel (1,120,000 samples, 16 kHz, 16-bit mono) | `R8001_M8004_N_SPK8013.wav` to `..._SPK8016.wav` |
 
-Each 70 s file is 10 s of pre-roll (so that the causal frontend and the FA Predictor are warmed up) followed by the 60 s of interest. `scripts/data/make_demo_clips.py` reproduces the files byte for byte from the original corpora.
+Each 70 s file is 10 s of lead-in followed by the 60 s of interest. The lead-in does not guarantee that the models are warmed up (the FA Predictor's receptive field is 12.7 s); see `README.md`. `scripts/data/make_demo_clips.py` reproduces the files byte for byte from the original corpora.
 
 ## Channel mapping
 

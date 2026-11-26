@@ -7,7 +7,7 @@ Two short real-speech excerpts that let the live demo run without downloading AM
 | `ami_ES2003a_980-1050/` | English | AMI ES2003a, 980-1050 s | 4 (MEE011, MEE009, MEE012, MEE010) | 8.96 MB |
 | `alimeeting_R8001_M8004_760-830/` | Mandarin | AliMeeting R8001_M8004 (Eval, near-field), 760-830 s | 4 (SPK8013-SPK8016) | 8.96 MB |
 
-Each file is one participant's close-talk channel: 16 kHz, 16-bit, mono, 70 s, the four files of an excerpt sample-aligned. The first 10 s are pre-roll for model warm-up and the next 60 s are the window of interest. `manifest.csv` lists the excerpts in the format the demo reads, and `SHA256SUMS` holds the checksum of every audio file (`sha256sum -c SHA256SUMS`). The whole directory is about 17.9 MB.
+Each file is one participant's close-talk channel: 16 kHz, 16-bit, mono, 70 s, the four files of an excerpt sample-aligned. The first 10 s are a lead-in (which does not guarantee model warm-up; see below) and the next 60 s are the window of interest. `manifest.csv` lists the excerpts in the format the demo reads, and `SHA256SUMS` holds the checksum of every audio file (`sha256sum -c SHA256SUMS`). The whole directory is about 17.9 MB.
 
 ## Use
 

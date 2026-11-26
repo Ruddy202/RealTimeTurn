@@ -1,6 +1,6 @@
 # Third-party notices
 
-RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below belong to other projects and are not changed by it. None of the software below is included in the repository; the only data included are the two short demonstration excerpts described under Data.
+RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below belong to other projects and are not changed by it. None of the software below is included in the repository. The only corpus audio included is the two short demonstration excerpts described under Data; the repository also contains the de-identified rating-study responses (`data/study/ratings.csv`), which are our own data.
 
 ## Software
 
@@ -14,7 +14,7 @@ RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below b
 
 ## Data
 
-The complete corpora are not included. Two short excerpts (70 s each, four channels) are included in `data/demo_clips/` for the demo, each under the licence of its corpus and with attribution and a statement of changes in `data/demo_clips/ATTRIBUTION.md`. The licence texts are next to the audio.
+The complete corpora are not included. Two short excerpts (70 s each, four channels) are included in `data/demo_clips/` for the demo, each under the licence of its corpus and with attribution and a statement of changes in `data/demo_clips/ATTRIBUTION.md`. The licence texts are next to the audio. The separately maintained hosted demonstration serves the same two excerpts under the same licences and attribution. Corpus references: J. Carletta et al., "The AMI Meeting Corpus: A Pre-announcement", MLMI 2005 (doi:10.1007/11677482_3); F. Yu et al., "M2MeT: The ICASSP 2022 Multi-Channel Multi-Party Meeting Transcription Challenge", ICASSP 2022 (doi:10.1109/ICASSP43922.2022.9746465).
 
 | Corpus | Licence | Included in this repository |
 |---|---|---|
