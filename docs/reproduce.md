@@ -2,7 +2,7 @@
 
 Set the data locations once (see the README), then run the stages below from the repository root. Every script accepts `--data-dir`, `--results-dir`, `--ami-root` and `--alimeeting-root` in place of the environment variables. Scripts without options take the positional arguments shown below, or none. Importing a script does not run it. The stage order follows the inputs and outputs of each script.
 
-The corpora must be obtained from their official sources. Training the neural models needs a CUDA GPU; evaluation of the released checkpoints and the demo run on a CPU or GPU.
+The corpora must be obtained from their official sources (the demo alone does not need them: `data/demo_clips/` holds two short, separately licensed excerpts). Training the neural models needs a CUDA GPU; evaluation of the released checkpoints and the demo run on a CPU or GPU.
 
 ## 1. Data preparation
 
@@ -115,6 +115,8 @@ python scripts/timing/benchmark.py --label "machine name" --meetings ami:ES2003a
 python scripts/demo/serve.py --port 8791
 ```
 
+The demo starts without any corpus. Its meeting menu lists the two excerpts in `data/demo_clips/` (`ami-excerpt:ES2003a_980-1050`, `alimeeting-excerpt:R8001_M8004_760-830`) and, if `data/processed/manifest.csv` exists, the prepared corpus meetings. The excerpts can also be used with the benchmark (`--meetings ami-excerpt:ES2003a_980-1050`). `scripts/data/make_demo_clips.py` regenerates them byte for byte from the original corpora (`--ami-root`, `--alimeeting-root`, `--out data/demo_clips`); `data/demo_clips/README.md` explains how the windows were chosen and `ATTRIBUTION.md` records the sources, licences, timestamps, channel mapping and changes. Replaying a 70 s excerpt gives the same forecasts, actions and fires as replaying the same 70 s of the full recording (start 980 s and 760 s in the page); only the measured latency differs.
+
 ## Verification status
 
 What has been checked, and what has not. Each stage was checked on its own, starting from the stored outputs of the preceding stage; the stages were not chained from the raw corpora.
@@ -127,6 +129,7 @@ Checked:
 - Short smoke-training runs of `scripts/policy/train.py` for all four policies produce the same weights, EMA weights, feature statistics and scores as the reference implementation of each policy.
 - `scripts/gb/fit.py` refits the GB Policy from the development tables and the stored selection results and gives the same thresholds and identical predictions on all development rows.
 - The live engine produces bit-identical decisions to the reference implementation on 2,400 steps of AMI and AliMeeting audio, and `scripts/verify.py` passes on a clean installation. A weights archive with a wrong hash is refused.
+- The demonstration excerpts hold exactly the samples of the original recordings (16 kHz, sample-aligned channels), the demo starts and replays both of them on a clean installation with no corpus present, and replaying an excerpt gives forecasts, actions and fires identical to replaying the same 70 s of the full recording (maximum difference 0.0). `scripts/verify.py` checks the excerpt checksums and replays 10 s of each.
 - `scripts/data/audit_ami.py` and `scripts/data/audit_alimeeting.py` reproduce the stored meeting tables byte for byte, and `scripts/data/build_events.py` reproduces the stored event tables.
 - `build_dev_targets`, `build_dev_inputs`, `build_dev_labels`, `build_train_tables`, `build_next_onset`, `build_evidence`, `build_sa_targets` and `scripts/gb/build_dev_features.py` reproduce the stored arrays exactly; `scripts/heldout/build_labels.py dev` reproduces the stored development labels and audit; `make_split.py` reproduces the stored meeting split.
 - `scripts/study/analyse.py` reproduces the reported rating-study statistics from `data/study/ratings.csv`.

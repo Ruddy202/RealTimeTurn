@@ -1,6 +1,6 @@
 # Third-party notices
 
-RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below belong to other projects and are not changed by it. None of this material is included in the repository.
+RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below belong to other projects and are not changed by it. None of the software below is included in the repository; the only data included are the two short demonstration excerpts described under Data.
 
 ## Software
 
@@ -12,12 +12,14 @@ RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below b
 | [NVIDIA Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | streaming speech recogniser for the SA + Text features; downloaded separately | OpenMDW-1.1 |
 | PyTorch, torchaudio, NumPy, pandas, SciPy, scikit-learn, joblib, SoundFile, python-sounddevice | numerical code, model loading, audio input and output | their own open-source licences |
 
-## Data (not included)
+## Data
 
-| Corpus | Licence |
-|---|---|
-| [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/) | CC BY 4.0 |
-| [AliMeeting](https://www.openslr.org/119/) (M2MeT) | CC BY-SA 4.0 |
+The complete corpora are not included. Two short excerpts (70 s each, four channels) are included in `data/demo_clips/` for the demo, each under the licence of its corpus and with attribution and a statement of changes in `data/demo_clips/ATTRIBUTION.md`. The licence texts are next to the audio.
+
+| Corpus | Licence | Included in this repository |
+|---|---|---|
+| [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/) | CC BY 4.0 | one 70 s excerpt of meeting ES2003a (`data/demo_clips/ami_ES2003a_980-1050/`) |
+| [AliMeeting](https://www.openslr.org/119/) (M2MeT) | CC BY-SA 4.0 | one 70 s excerpt of meeting R8001_M8004 (`data/demo_clips/alimeeting_R8001_M8004_760-830/`), which stays under CC BY-SA 4.0 |
 
 ## Trained weights
 

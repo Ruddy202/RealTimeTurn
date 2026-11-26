@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -11,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rtt.paths import ROOT, WEIGHTS
+from rtt.paths import DEMO_CLIPS, ROOT, WEIGHTS
 
 sys.path.insert(0, str(ROOT / "scripts"))
 REFERENCE = ROOT / "tests/reference_decisions.json"
@@ -71,39 +72,71 @@ def check_server(data_dir):
                 time.sleep(1)
         report("server lists the synthetic meeting", meetings and any(m["id"] == "synthetic:SYN001" for m in meetings))
         report("demo page is served", "RealTimeTurn" in urllib.request.urlopen(url + "/").read().decode())
-        state = dict(steps=0, summary=None)
-        finished = threading.Event()
 
-        def listen():
-            for line in urllib.request.urlopen(f"{url}/events"):
-                line = line.decode().strip()
-                if not line.startswith("data:"):
-                    continue
-                msg = json.loads(line[5:])
-                if msg["type"] == "meta":
-                    state["steps"] = 0
-                elif msg["type"] == "step":
-                    state["steps"] += 1
-                elif msg["type"] == "state" and msg["state"] in ("finished", "error") and state["steps"]:
-                    state["summary"] = msg.get("summary")
-                    finished.set()
-                    return
+        def replay(meeting, seconds):
+            state = dict(steps=0, summary=None)
+            finished = threading.Event()
 
-        threading.Thread(target=listen, daemon=True).start()
-        time.sleep(1)
-        body = json.dumps(
-            dict(kind="replay", meeting="synthetic:SYN001", start=0, dur=10, label="", record=False)
-        ).encode()
-        urllib.request.urlopen(urllib.request.Request(f"{url}/api/start", data=body, method="POST"))
-        finished.wait(40)
-        misses = (state["summary"] or {}).get("misses")
+            def listen():
+                for line in urllib.request.urlopen(f"{url}/events"):
+                    line = line.decode().strip()
+                    if not line.startswith("data:"):
+                        continue
+                    msg = json.loads(line[5:])
+                    if msg["type"] == "meta":
+                        state["steps"] = 0
+                    elif msg["type"] == "step":
+                        state["steps"] += 1
+                    elif msg["type"] == "state" and msg["state"] in ("finished", "error") and state["steps"]:
+                        state["summary"] = msg.get("summary")
+                        finished.set()
+                        return
+
+            threading.Thread(target=listen, daemon=True).start()
+            time.sleep(1)
+            body = json.dumps(
+                dict(kind="replay", meeting=meeting, start=0, dur=seconds, label="", record=False)
+            ).encode()
+            urllib.request.urlopen(urllib.request.Request(f"{url}/api/start", data=body, method="POST"))
+            finished.wait(seconds + 30)
+            return state["steps"], (state["summary"] or {}).get("misses")
+
+        steps, misses = replay("synthetic:SYN001", 10)
         report(
             "replay completes without missed deadlines",
-            state["steps"] >= 99 and misses == 0,
-            f"{state['steps']} steps, {misses} misses",
+            steps >= 99 and misses == 0,
+            f"{steps} steps, {misses} misses",
         )
+        if (DEMO_CLIPS / "manifest.csv").is_file():
+            ids = [m["id"] for m in meetings or [] if m["id"].split(":")[0].endswith("-excerpt")]
+            report("server lists the demonstration excerpts", len(ids) == 2, ", ".join(ids))
+            for meeting in ids:
+                steps, misses = replay(meeting, 10)
+                report(
+                    f"real-speech excerpt replays: {meeting}",
+                    steps >= 99 and misses == 0,
+                    f"{steps} steps, {misses} misses",
+                )
     finally:
         server.terminate()
+
+
+def check_excerpts():
+    sums = DEMO_CLIPS / "SHA256SUMS"
+    if not sums.is_file():
+        print("SKIP  demonstration excerpts are not present")
+        return
+    bad = []
+    for line in sums.read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        path = DEMO_CLIPS / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            bad.append(name)
+    report(
+        "demonstration excerpts match their checksums",
+        not bad,
+        ", ".join(bad) or f"{len(sums.read_text().splitlines())} files",
+    )
 
 
 def main():
@@ -134,6 +167,7 @@ def main():
             w.writerow(
                 ["synthetic", "SYN001", "en", "demo", "demo", 4, "S0;S1;S2;S3", 60.0, ";".join(str(p) for p in wavs)]
             )
+        check_excerpts()
         check_engine(wavs)
         check_server(tmp)
     print("\nRESULT: " + ("PASS" if passed else "FAIL"))

@@ -151,7 +151,9 @@ python scripts/verify.py
 python scripts/demo/serve.py --port 8791
 ```
 
-Open http://127.0.0.1:8791/. The page replays a meeting (or listens to a microphone) through the full pipeline and shows, per participant, current speech, the four future-activity bands, uncertainty and the selected actions, together with decision latency against the 100 ms deadline. Actions are shown as selections, not as judgements of correctness. USB microphones are detected automatically and offered only to a browser on the same machine; record people only with their consent. Meetings are replayed from `data/processed/manifest.csv`, which the data preparation step creates.
+Open http://127.0.0.1:8791/. The page replays a meeting (or listens to a microphone) through the full pipeline and shows, per participant, current speech, the four future-activity bands, uncertainty and the selected actions, together with decision latency against the 100 ms deadline. Actions are shown as selections, not as judgements of correctness. USB microphones are detected automatically and offered only to a browser on the same machine; record people only with their consent. 
+
+**The demo needs neither corpus.** The repository includes two short real-speech excerpts, one English (AMI ES2003a, 980-1050 s) and one Mandarin (AliMeeting R8001_M8004, 760-830 s), 70 s each, four sample-aligned participant channels, in [data/demo_clips/](data/demo_clips/). Pick an excerpt in the meeting menu (English is pre-selected) and press Start: the audio is replayed in real time through the frozen causal frontend, FA Predictor and GB Policy, and the forecasts, actions and latency on the page are computed during the replay. The excerpts are **separately licensed** (AMI: CC BY 4.0; AliMeeting: CC BY-SA 4.0; [data/demo_clips/ATTRIBUTION.md](data/demo_clips/ATTRIBUTION.md)); the complete corpora are not redistributed. If you have prepared the full corpora (`data/processed/manifest.csv`, created by the data preparation step), their meetings appear in the same menu.
 
 ## Reproducing the results
 
@@ -174,6 +176,7 @@ scripts/    data preparation, FA and policy training, held-out evaluation, timin
 demo/       browser interface of the live demo
 docs/       reproduction guide and rating-study description
 data/study/ de-identified rating-study responses
+data/demo_clips/  two short, separately licensed excerpts (AMI, AliMeeting) for the demo, with checksums and attribution
 weights/    checkpoint list, checksums and attribution (weights are distributed separately)
 tests/      reference decisions used by scripts/verify.py
 ```
@@ -193,4 +196,4 @@ If you use RealTimeTurn, please cite the paper (provisional entry; [CITATION.cff
 
 ## License
 
-Code: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Weights: CC BY-SA 4.0 with attribution to AMI (CC BY 4.0) and AliMeeting/M2MeT (CC BY-SA 4.0) ([weights/ATTRIBUTION.md](weights/ATTRIBUTION.md)). Third-party software and data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No AMI or AliMeeting recordings or annotations are redistributed.
+Code: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Weights: CC BY-SA 4.0 with attribution to AMI (CC BY 4.0) and AliMeeting/M2MeT (CC BY-SA 4.0) ([weights/ATTRIBUTION.md](weights/ATTRIBUTION.md)). Third-party software and data: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The only corpus material in this repository is the pair of short demonstration excerpts in [data/demo_clips/](data/demo_clips/), each under the licence of its corpus (AMI excerpt: CC BY 4.0; AliMeeting excerpt: CC BY-SA 4.0), with attribution and a list of changes in [data/demo_clips/ATTRIBUTION.md](data/demo_clips/ATTRIBUTION.md). The complete corpora are not redistributed, and the weights archive contains no corpus audio or annotations.

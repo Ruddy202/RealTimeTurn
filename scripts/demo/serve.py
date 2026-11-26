@@ -5,13 +5,13 @@ import argparse, json, queue, subprocess, sys, threading, time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from rtt.paths import PROC, RESULTS, WEIGHTS
+from rtt.paths import RESULTS, WEIGHTS
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import numpy as np
 from rtt.live.engine import LiveEngine, NAMES
-from rtt.live.sources import ReplaySource, load_wavs, manifest_wavs
+from rtt.live.sources import ReplaySource, clip_manifest, load_wavs, manifest_wavs
 
 UI = ROOT / "demo/index.html"
 HORIZONS = ["0-200 ms", "200-600 ms", "600-1200 ms", "1200-2000 ms"]
@@ -292,14 +292,16 @@ def replay_audio(q):
 
 
 def meetings():
-    import pandas as pd
-
-    m = pd.read_csv(PROC / "manifest.csv")
+    m = clip_manifest()
     m = m.sort_values(["corpus", "split_std", "meeting"])
     return [
         dict(
             id=f"{r.corpus}:{r.meeting}",
-            label=f"{r.corpus} {r.meeting} [{r.split_std}] {int(r.n_speakers)} spk {r.duration_s / 60:.0f} min",
+            label=(
+                r.label
+                if isinstance(getattr(r, "label", None), str)
+                else f"{r.corpus} {r.meeting} [{r.split_std}] {int(r.n_speakers)} spk {r.duration_s / 60:.0f} min"
+            ),
             corpus=r.corpus,
             lang=r.language,
             k=int(r.n_speakers),
@@ -374,7 +376,10 @@ def main():
                             meetings=MEET,
                             mic=ms,
                             mic_names=mn,
-                            default=next((m["id"] for m in MEET if m["id"] == "ami:ES2003a"), MEET[0]["id"]),
+                            default=next(
+                                (m["id"] for m in MEET if m["id"] in ("ami:ES2003a", "ami-excerpt:ES2003a_980-1050")),
+                                MEET[0]["id"],
+                            ),
                         )
                     ),
                     "application/json",

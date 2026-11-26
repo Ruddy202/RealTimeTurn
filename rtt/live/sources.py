@@ -1,7 +1,7 @@
 import time
 from pathlib import Path
 import numpy as np, soundfile as sf
-from rtt.paths import PROC, audio_path
+from rtt.paths import PROC, DEMO_CLIPS, audio_path
 
 ROOT = Path(__file__).resolve().parents[2]
 SR, CHUNK = 16000, 1600
@@ -19,12 +19,27 @@ def load_wavs(paths, start_s=0.0, dur_s=None):
     return np.stack([x[:n] for x in xs])
 
 
-def manifest_wavs(spec):
+def clip_manifest():
     import pandas as pd
 
+    parts = []
+    for base, f in ((None, PROC / "manifest.csv"), (DEMO_CLIPS, DEMO_CLIPS / "manifest.csv")):
+        if f.is_file():
+            m = pd.read_csv(f)
+            m["clip_dir"] = "" if base is None else str(base)
+            parts.append(m)
+    if not parts:
+        raise FileNotFoundError(f"no meeting table: expected {PROC / 'manifest.csv'} or {DEMO_CLIPS / 'manifest.csv'}")
+    return pd.concat(parts, ignore_index=True)
+
+
+def manifest_wavs(spec):
     corpus, meeting = spec.split(":")
-    r = pd.read_csv(PROC / "manifest.csv").query("corpus == @corpus and meeting == @meeting").iloc[0]
-    return [audio_path(w) for w in r.wav_paths.split(";")], r.speakers.split(";")
+    m = clip_manifest()
+    r = m[(m.corpus == corpus) & (m.meeting == meeting)].iloc[0]
+    return [Path(r.clip_dir) / w if r.clip_dir else audio_path(w) for w in r.wav_paths.split(";")], r.speakers.split(
+        ";"
+    )
 
 
 class ReplaySource:

@@ -21,6 +21,8 @@
 data/*
 !data/study/
 !data/study/ratings.csv
+!data/demo_clips/
+!data/demo_clips/**/*.wav
 weights/*
 !weights/README.md
 !weights/ATTRIBUTION.md

@@ -25,6 +25,7 @@ DATA_DIR = _location("--data-dir", "RTT_DATA_DIR", ROOT / "data")
 MODELS = _location("--models-dir", "RTT_MODELS_DIR", DATA_DIR / "models")
 RESULTS = _location("--results-dir", "RTT_RESULTS_DIR", ROOT / "results")
 WEIGHTS = _location("--weights-dir", "RTT_WEIGHTS_DIR", ROOT / "weights")
+DEMO_CLIPS = ROOT / "data/demo_clips"
 CONFIGS = ROOT / "configs"
 PROC = DATA_DIR / "processed"
 
