@@ -1,6 +1,6 @@
 # Weights
 
-The trained weights are distributed separately from the code. They are licensed under CC BY-SA 4.0 with attribution to AMI and AliMeeting/M2MeT (see [ATTRIBUTION.md](ATTRIBUTION.md)); no AMI or AliMeeting recordings or annotations are redistributed.
+The trained weights are distributed separately from the code. They are licensed under CC BY-SA 4.0 with attribution to AMI and AliMeeting/M2MeT (see [ATTRIBUTION.md](ATTRIBUTION.md)); the weights archive contains no AMI or AliMeeting recordings or annotations. (The two short demonstration excerpts in [../data/demo_clips/](../data/demo_clips/) are separate, separately licensed files.)
 
 For the NAACL 2027 submission the frozen weights are provided to reviewers through a restricted reviewer-access link while the authors finalize the public weights-release terms.
 

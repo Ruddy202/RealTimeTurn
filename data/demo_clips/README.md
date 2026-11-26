@@ -31,6 +31,23 @@ A speaker change is two successive speech onsets by different speakers. These co
 
 ES2003a is a low-overlap meeting: the English excerpt shows turn changes, pauses and a few acknowledgements, but little overlap. The only ES2003a windows with more overlap (about 2.6 % to 4.7 %) are the opening introductions, which spell out participants' full names and a personal remark about where a speaker used to live, so they were not used. The Mandarin excerpt supplies the overlap and backchannel behaviour.
 
+## Initial state and warm-up
+
+A replay always starts from an empty state: the FA Predictor's buffers and the streaming voice-activity model are reset, exactly as for a full meeting. The FA Predictor's receptive field is 127 frames (12.7 s), longer than the 10 s of pre-roll, so the pre-roll does not fully warm the model for the first seconds of the window of interest. The 10 s is a convenience, not a guarantee.
+
+We measured the effect by comparing each excerpt with a continuous replay of the same recording from its start (t=0, the way the evaluation runs meetings), over the 60 s window of interest (600 steps):
+
+| Excerpt | Steps where the fired action differs | Fires (excerpt vs continuous) | Largest forecast difference in any 10 s block |
+|---|---|---|---|
+| English (AMI ES2003a) | 0 of 600 | 9 vs 9 | 0.65 in the first 20 s, below 0.06 after 20 s and at most 0.004 after 30 s |
+| Mandarin (AliMeeting R8001_M8004) | 7 of 600 | 31 vs 32 | about 0.2, still present late in the window |
+
+Both excerpts start at a sample that is a multiple of 512, which keeps the 512-sample window grid of the voice-activity model identical to a continuous replay; a start that is not a multiple of 512 samples gave larger and longer-lasting differences (Mandarin: 16 steps differ, 28 fires vs 32). We did not establish why the differences persist longer in the Mandarin excerpt, and a longer pre-roll alone did not remove them (English, 14, 30 and 50 s of lead-in: 0.3 to 0.96 early in the window). Replays are exactly repeatable, and an excerpt replays exactly like the same 70 s started from the same sample in the full recording, but it is not guaranteed to match a continuous replay of the meeting. Treat what the demo does on the excerpts as an illustration.
+
+## Relation to the training and evaluation data
+
+Both meetings are in the 34-meeting development split, not among the 44 held-out meetings of the reported evaluation. The FA Predictor was not trained on them, but they were used to select its checkpoint (development loss), to fit the GB Policy that the demo runs, and to choose the operating points of the temporal policies. They are therefore not independent data for the demo's models. They enter no reported held-out result, and the excerpts are used only for illustrative replay: do not read the demo's behaviour on them as evidence of performance.
+
 ## Content check
 
 The time-aligned human transcripts of both full excerpt windows (70 s each) were read for personal names, contact details, locations, health, financial or other sensitive statements, and for anything that would embarrass or identify a participant.
