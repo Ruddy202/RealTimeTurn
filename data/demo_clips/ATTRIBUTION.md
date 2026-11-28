@@ -1,13 +1,13 @@
 # Attribution and licences of the demonstration excerpts
 
-The two excerpts in this directory are **not** covered by the Apache-2.0 licence of the RealTimeTurn code. Each is licensed under the licence of the corpus it comes from. The complete corpora are **not** redistributed.
+The two excerpts in this directory are licensed under the licences of their source corpora rather than the Apache-2.0 licence of the RealTimeTurn code: AMI under CC BY 4.0 and AliMeeting under CC BY-SA 4.0. The complete corpora are not redistributed here.
 
 | Excerpt | Source | Licence | Licence text |
 |---|---|---|---|
 | `ami_ES2003a_980-1050/` | AMI Meeting Corpus, meeting ES2003a, close-talk headset channels 0-3 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `LICENSE-AMI-CC-BY-4.0.txt` (the text distributed with the corpus) |
 | `alimeeting_R8001_M8004_760-830/` | AliMeeting (M2MeT, OpenSLR 119), Eval set, meeting R8001_M8004, near-field channels of speakers SPK8013-SPK8016 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `LICENSE-AliMeeting-CC-BY-SA-4.0.txt` |
 
-If you share the AliMeeting excerpt, or anything adapted from it, you must do so under CC BY-SA 4.0. The AMI excerpt may be shared under CC BY 4.0. Keep this file with the audio.
+Adaptations of the AliMeeting excerpt are shared under CC BY-SA 4.0. Keep this file with the audio when redistributing the excerpts.
 
 ## Credits
 
@@ -16,7 +16,7 @@ If you share the AliMeeting excerpt, or anything adapted from it, you must do so
 
 ## Changes made
 
-Indicated here as the licences require. For every channel the same sample range was cut from the original recording, and nothing else was done: no resampling, filtering, gain change, noise reduction or mixing, and no re-encoding beyond writing the unchanged 16-bit samples to a new WAV file. The files were renamed. The corpus creators have not endorsed RealTimeTurn or these excerpts.
+For every channel the same sample range was cut from the original recording, and nothing else was done: no resampling, filtering, gain change, noise reduction or mixing, and no re-encoding beyond writing the unchanged 16-bit samples to a new WAV file. The files were renamed. No endorsement by the corpus creators is implied.
 
 | Excerpt | Cut from the original | Length | Original file names |
 |---|---|---|---|
@@ -39,4 +39,4 @@ The AMI channel-to-speaker mapping is the one in the corpus metadata (`corpusRes
 
 ## People and personal data
 
-The excerpts contain the recorded speech of the meeting participants. Speakers are identified only by the corpora's own pseudonymous IDs, and RealTimeTurn adds no personal information. The Creative Commons licences grant copyright permissions only; they do not license privacy or personality rights of the speakers. The authors checked the human transcripts of both excerpts for names, contact details, locations and personal or sensitive statements and found none (see `README.md`). If you are a participant and want an excerpt removed, or you have a concern about it, contact the authors through the repository.
+The excerpts contain the recorded speech of the meeting participants. Speakers are identified only by the corpora's own pseudonymous IDs, and RealTimeTurn adds no personal information. The authors checked the human transcripts of both excerpts for names, contact details, locations and personal or sensitive statements and found none (see `README.md`). For questions or recording-related enquiries, contact the authors listed in the paper.
