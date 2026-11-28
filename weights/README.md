@@ -1,8 +1,12 @@
 # Weights
 
-The trained weights are distributed separately from the code. They are licensed under CC BY-SA 4.0 with attribution to AMI and AliMeeting/M2MeT (see [ATTRIBUTION.md](ATTRIBUTION.md)); the weights archive contains no AMI or AliMeeting recordings or annotations. (The two short demonstration excerpts in [../data/demo_clips/](../data/demo_clips/) are separate, separately licensed files.)
+The frozen weights are distributed separately under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt). The archive contains trained parameters and statistics. [Training-data attribution and contents](ATTRIBUTION.md)
 
-For the NAACL 2027 submission the frozen weights are provided to reviewers through a restricted reviewer-access link while the authors finalize the public weights-release terms.
+The Zenodo record is available as metadata. During review, archive downloads use the restricted reviewer route. Public release requires separate authorisation. [Zenodo record](https://doi.org/10.5281/zenodo.24487295)
+
+**Archive:** `realtimeturn_weights_20261124.tar.gz`
+
+**SHA-256:** `00a8f008e705e56564efc86cc3fa6f3b1372d43a919e44d3141ff67269d72ad5`
 
 | File | Contents | SHA-256 |
 |---|---|---|
@@ -17,7 +21,7 @@ For the NAACL 2027 submission the frozen weights are provided to reviewers throu
 | `text_projection.npz` | Qwen feature projection for SA + Text | `b2d034e986aff004ccfda0b1c0fef13d9ef03cebf2865173f14b4d6c9f9e0376` |
 | `text_statistics.npz` | text feature standardisation for SA + Text | `651d2419e63bd359d11f04e9d3d8f29cb212549ecfb9461c3d7f178896c2784b` |
 
-Install and verify:
+Install and verify for the research scripts and advanced USB demo:
 
 ```
 python scripts/fetch_weights.py --archive PATH_OR_URL
@@ -25,3 +29,5 @@ python scripts/verify.py
 ```
 
 `fetch_weights.py` installs nothing unless every file matches the hashes above. Files are placed where the scripts expect them (`weights/` for the demo; `data/models` and `data/processed` for the evaluation scripts).
+
+The recommended browser demo reads the verified local archive directly at startup. It validates the archive and the three inference artifacts before loading them into a temporary directory. [Run the browser demo](../README.md#run-locally)

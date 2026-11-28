@@ -1,6 +1,6 @@
 # Third-party notices
 
-RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below belong to other projects and are not changed by it. None of the software below is included in the repository. The only corpus audio included is the two short demonstration excerpts described under Data; the repository also contains the de-identified rating-study responses (`data/study/ratings.csv`), which are our own data.
+RealTimeTurn code is licensed under [Apache-2.0](LICENSE). Third-party software is installed separately under its own licences. The de-identified rating-study responses are project data. [Rating study](docs/rating_study.md)
 
 ## Software
 
@@ -11,10 +11,13 @@ RealTimeTurn code is licensed under Apache-2.0 (`LICENSE`). The licences below b
 | [Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B) | frozen language model for the SA + Text features; downloaded separately | Apache-2.0 |
 | [NVIDIA Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | streaming speech recogniser for the SA + Text features; downloaded separately | OpenMDW-1.1 |
 | PyTorch, torchaudio, NumPy, pandas, SciPy, scikit-learn, joblib, SoundFile, python-sounddevice | numerical code, model loading, audio input and output | their own open-source licences |
+| [PyArrow](https://arrow.apache.org/) | columnar tables | Apache-2.0 |
+| [aiohttp](https://github.com/aio-libs/aiohttp) and [Hugging Face Hub](https://github.com/huggingface/huggingface_hub) | browser server and optional Hub downloads | Apache-2.0 |
+| [Transformers](https://github.com/huggingface/transformers) | optional audio and text feature extraction | Apache-2.0 |
 
 ## Data
 
-The complete corpora are not included. Two short excerpts (70 s each, four channels) are included in `data/demo_clips/` for the demo, each under the licence of its corpus and with attribution and a statement of changes in `data/demo_clips/ATTRIBUTION.md`. The licence texts are next to the audio. The separately maintained hosted demonstration serves the same two excerpts and, from a private store, further AMI and AliMeeting recordings (the 44 complete held-out meetings and five-minute windows of the other meetings), as lossless FLAC under the same licences, with credits on the application and a statement of the transformations; AliMeeting material remains under CC BY-SA 4.0. Corpus references: J. Carletta et al., "The AMI Meeting Corpus: A Pre-announcement", MLMI 2005 (doi:10.1007/11677482_3); F. Yu et al., "M2MeT: The ICASSP 2022 Multi-Channel Multi-Party Meeting Transcription Challenge", ICASSP 2022 (doi:10.1109/ICASSP43922.2022.9746465).
+This repository includes two 70 s excerpts, each under its corpus licence. The bundled attribution records the source, channels and changes. The hosted application also serves approved windows from a private FLAC library as WAV, with audio credits and transformation disclosures. [Packaged excerpt attribution](data/demo_clips/ATTRIBUTION.md) · [Hosted audio credits](https://ruddy-realtimeturn.hf.space/audio-attribution)
 
 | Corpus | Licence | Included in this repository |
 |---|---|---|
@@ -23,4 +26,4 @@ The complete corpora are not included. Two short excerpts (70 s each, four chann
 
 ## Trained weights
 
-The weights are distributed separately under CC BY-SA 4.0 with attribution to AMI and AliMeeting/M2MeT; see `weights/ATTRIBUTION.md`. They contain no third-party model parameters; the audio and text projections are principal components fitted to the activations of the encoders above on training audio, and are our own statistics. Silero VAD is not bundled and stays under its own MIT licence.
+The weights are distributed separately under CC BY-SA 4.0 with attribution to AMI and AliMeeting/M2MeT; see [weights attribution](weights/ATTRIBUTION.md). They contain no third-party model parameters; the audio and text projections are principal components fitted to the activations of the encoders above on training audio, and are our own statistics. Silero VAD is not bundled and stays under its own MIT licence.

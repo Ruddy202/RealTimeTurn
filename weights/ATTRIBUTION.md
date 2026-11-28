@@ -18,7 +18,7 @@ The corpus creators have not endorsed RealTimeTurn or these files. The corpora w
 - No AMI or AliMeeting recordings or annotations are redistributed.
 - The files hold only RealTimeTurn's own parameters and statistics: the FA Predictor state dictionary, the gradient-boosting classifiers of the GB Policy, the state dictionaries of the Temporal, SA, SA + Audio and SA + Text policies, and feature normalisation statistics.
 - `audio_projection.npz` and `text_projection.npz` are principal components fitted to activations of XLS-R 300M and Qwen2.5-0.5B on training audio. They are our own statistics; no parameters of those models are included.
-- No third-party pretrained parameters are included. Silero VAD, XLS-R, Qwen and Nemotron are separate dependencies under their own licences (see `THIRD_PARTY_NOTICES.md`).
+- No third-party pretrained parameters are included. Silero VAD, XLS-R, Qwen and Nemotron are separate dependencies under their own licences (see [third-party notices](../THIRD_PARTY_NOTICES.md)).
 - The checkpoints load with `torch.load(..., weights_only=True)`, so they contain tensors and plain values only.
 
-`.pt` and `.joblib` files are Python pickles. Verify the SHA-256 values in `README.md` before loading them, or use `scripts/fetch_weights.py`, which does so.
+Verify the [frozen SHA-256 values](README.md) before loading the checkpoints and joblib artifact. The [installer](../scripts/fetch_weights.py) performs these checks.

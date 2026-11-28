@@ -14,10 +14,10 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "scipy>=1.11",
-    "scikit-learn>=1.9",
+    "scikit-learn==1.9.0",  # Serialisation version of the frozen GB Policy
     "joblib>=1.4",
     "soundfile>=0.12",
-    "silero-vad>=5",
+    "silero-vad==6.2.3",  # Match the verified voice-activity frontend
     "sounddevice>=0.4",
     "pyarrow>=15",
     "aiohttp>=3.9",
@@ -25,7 +25,8 @@ dependencies = [
 
 [project.optional-dependencies]
 audio = ["transformers>=4.45"]
-text = ["transformers>=4.45", "sherpa-onnx"]
+text = ["transformers>=5.12.1,<6"]
+hub = ["huggingface-hub>=2.4,<3"]
 
 [tool.setuptools.packages.find]
 include = ["rtt*"]

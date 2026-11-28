@@ -1,8 +1,17 @@
 # Reproducing the experiments
 
-Set the data locations once (see the README), then run the stages below from the repository root. Every script accepts `--data-dir`, `--results-dir`, `--ami-root` and `--alimeeting-root` in place of the environment variables. Scripts without options take the positional arguments shown below, or none. Importing a script does not run it. The stage order follows the inputs and outputs of each script.
+Run these commands from the repository root after [installation](../README.md#run-locally). Training the neural models uses CUDA. The demo and evaluation of the frozen checkpoints can run on CPU.
 
-The corpora must be obtained from their official sources (the demo alone does not need them: `data/demo_clips/` holds two short, separately licensed excerpts). Training the neural models needs a CUDA GPU; evaluation of the released checkpoints and the demo run on a CPU or GPU.
+Obtain [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) and [AliMeeting](https://www.openslr.org/119/) from their official sources for corpus-level reproduction. Set the paths to your copies and output directories:
+
+```sh
+export RTT_AMI_ROOT=/path/to/AMI
+export RTT_ALIMEETING_ROOT=/path/to/AliMeeting
+export RTT_DATA_DIR=/path/to/work
+export RTT_RESULTS_DIR=/path/to/results
+```
+
+The tools that use these settings also accept `--ami-root`, `--alimeeting-root`, `--data-dir` and `--results-dir`. The corpus audit scripts take their own input flags as shown below. Install the model dependencies for SA + Audio with `python -m pip install -e ".[audio]"` or for SA + Text with `python -m pip install -e ".[text]"`. See the [model and licence notices](../THIRD_PARTY_NOTICES.md) for the external checkpoints.
 
 ## 1. Data preparation
 
@@ -108,33 +117,124 @@ python scripts/heldout/evaluate.py test
 python scripts/study/analyse.py --ratings data/study/ratings.csv
 ```
 
-## 7. Timing and demo
+## 7. Local timing benchmark
 
-```
+```sh
 python scripts/timing/benchmark.py --label "machine name" --meetings ami:ES2003a alimeeting:R8001_M8004
+```
+
+The benchmark uses the local inference engine. It measures from when the last sample of the 100 ms chunk would be available to when the decision is ready. The measurement includes feature extraction, the two models and engine overhead. Network transport, microphone buffering and speech synthesis are outside that measurement. The benchmark also accepts the [packaged excerpts](../data/demo_clips/README.md), for example `--meetings ami-excerpt:ES2003a_980-1050`.
+
+## 8. Browser demonstration
+
+The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.space/) share the application code in [hosted/](../hosted/) and [demo/browser/](../demo/browser/). The Protected Space keeps its deployment repository, container configuration, credentials, pinned model repository and pinned recording store private. The application itself is accessible online without an account or access code. Locally, the app binds to loopback by default and can use the same verified archive without Hub credentials.
+
+### Run locally
+
+[Install from a checkout](../README.md#run-locally), then launch the browser server with the frozen archive:
+
+```sh
+RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
+```
+
+Visit [http://127.0.0.1:7860/](http://127.0.0.1:7860/). Both bundled 70 s excerpts are available without corpus downloads. Replay uses recorded participant channels. Live + Replay uses one browser microphone and one selected recorded channel. Live uses one browser microphone, with everyone sharing it treated as one participant. Replay and Live + Replay allow up to 300 s per session when the chosen recording is long enough. Live allows up to 120 s, and the server runs one inference session at a time. For microphone modes, obtain permission from everyone audible, tick the consent box and allow browser access. The device menu populates after permission. Use headphones for hybrid playback.
+
+The base dependencies are defined in `pyproject.toml`. From the repository root, `python -m pip install -r requirements.txt` invokes the same editable install. The inference frontend uses Silero VAD 6.2.3 and the frozen GB Policy uses scikit-learn 1.9.0. These are pinned so a clean installation uses the verified frontend and can load the serialized policy. Use `python scripts/verify.py` after installing the [frozen weights](../weights/README.md) when validating a different machine.
+
+### Recording sources
+
+The hosted library contains 1,126 approved entries from 405 meetings, plus the two packaged excerpts. It includes 44 complete held-out recordings and three five-minute windows (start, middle and end, selected by meeting length) per TRAIN and DEV meeting, with one AMI opening window withheld. The library stores sample-verified lossless FLAC. The application serves selected windows as WAV with credits and licence links. The interface labels the partition and lets visitors choose the meeting, window, start time, duration and recorded participant channel.
+
+If you already have an authorised local copy of the verified library, set `RTT_AUDIO_DIR=/path/to/library` in the launch command. The directory must hold the approved `manifest.json` and its matching `audio/` FLAC tree. The default open mode requires the approved manifest digest and applies the same withheld-window exclusion as the hosted app. Preparing the research corpora for evaluation creates a different manifest for the advanced USB demo below.
+
+Every replay begins from an empty engine state and recomputes predictions. For the packaged excerpts, the outputs match the corresponding window when the engine starts at the same sample in the full recording. Continuous replay from the start of a meeting has a different history. For the held-out recordings checked, replay forecasts differed from stored float16 evaluation arrays by about 1e-4 on average and at most a few 1e-3. These replays illustrate the system and are outside the reported evaluation. [Excerpt preparation, timing and warm-up](../data/demo_clips/README.md)
+
+### Advanced local USB demo
+
+Use the legacy local interface to access multiple microphones attached to the server computer or to replay directly from a prepared corpus manifest. It also supports the packaged excerpts. Install the verified weights with `scripts/fetch_weights.py` first, then run:
+
+```sh
 python scripts/demo/serve.py --port 8791
 ```
 
-The demo starts without any corpus. Its meeting menu lists the two excerpts in `data/demo_clips/` (`ami-excerpt:ES2003a_980-1050`, `alimeeting-excerpt:R8001_M8004_760-830`) and, if `data/processed/manifest.csv` exists, the prepared corpus meetings of every partition (`train`, `dev` and the 44 held-out `test` meetings), labelled with their partition. The excerpts can also be used with the benchmark (`--meetings ami-excerpt:ES2003a_980-1050`). `scripts/data/make_demo_clips.py` regenerates them byte for byte from the original corpora (`--ami-root`, `--alimeeting-root`, `--out data/demo_clips`); `data/demo_clips/README.md` explains how the windows were chosen and `ATTRIBUTION.md` records the sources, licences, timestamps, channel mapping and changes. Replaying a 70 s excerpt gives the same forecasts, actions and fires as replaying the same 70 s of the full recording from the same start sample (start 980 s and 760 s in the page); only the measured latency differs. Both start from an empty model state, so neither equals a continuous replay of the meeting from its beginning; `data/demo_clips/README.md` quantifies the difference.
+Open [http://127.0.0.1:8791/](http://127.0.0.1:8791/). This interface lists prepared meetings by partition when `processed/manifest.csv` exists under the data directory (`data/` by default, or `RTT_DATA_DIR`). For USB capture, the microphones must be visible to the host's PortAudio installation. Capture is local and the default logs contain numerical states.
 
-## 8. Browser-hosted demonstration (separate deployment)
+### Hosted verification and limits
 
-A separately maintained browser deployment (Protected Hugging Face Docker Space, CPU Basic, 2 vCPU; open to anyone at https://ruddy-realtimeturn.hf.space/ with no account or access code) runs the same frozen pipeline. Its source is not in this repository, and its model repository and audio dataset are private. The scientific code and the three frozen files it uses (`fa_predictor.pt`, `gb_policy.joblib`, `feature_stats.npz`) are unchanged from this release (byte-identical code copies; the files have the SHA-256 digests of the weights archive). Measured between the hosted application and the local engine of this repository (four properties, kept apart):
+**Frozen output checks.** The three artifacts used for inference match the frozen archive digests and are verified before loading. Repeated Mandarin replays were bit-identical within each environment. Across environments, candidate, fired and final actions and voice flags matched on both 700-step excerpt replays and 300 generated-audio steps. An independent run agreed on 1,400 replay and 200 live steps. In the original replay comparison, forecasts and uncertainties differed by at most 5.4e-6. Policy probabilities differed at zero-based Mandarin steps 255 and 572 (1.0471e-3 and 6.6e-4). Step 255 exceeds the unchanged 1e-3 tolerance. CPU-backend differences moved forecasts across tree splits without changing the final actions. Disabling oneDNN locally eliminated the two probability differences.
 
-- **Checkpoint integrity:** the three artifacts match the archive digests and are verified before loading.
-- **Repeated-run determinism:** two hosted replays of the Mandarin excerpt, and two local repeats, were bit-identical within their own environment.
-- **Action agreement:** with 1,600-sample chunks from an empty state, candidate, fired and final actions and voice flags were identical at every step of both 700-step excerpt replays and 300 generated-audio steps; an independent re-run agreed on 1,400 replay and 200 microphone steps.
-- **Numerical agreement across environments (not bitwise):** forecasts and uncertainties differ by at most 5.4e-6. Policy probabilities are identical except at zero-based Mandarin steps 255 (difference 1.0471e-3) and 572 (6.6e-4); the first exceeds the 1e-3 tolerance, which was kept. At both steps the forecast differences changed the route through some tree splits of the frozen GB Policy without crossing a decision threshold. Disabling oneDNN in the local run gives a probability difference of 0, which points to CPU-backend arithmetic.
+**Server decision time.** On CPU Basic (2 vCPU), reported replays of 70–300 s, simulated browser microphone sessions and paced generated-audio sessions had medians of 16–37 ms and maxima of 31–82 ms, with no step above 100 ms in that series of more than 8,000 steps without injected stalls. In a separate earlier 1,200-step browser microphone run, one step took 115 ms. A later 1,200-step browser run on the updated deployment completed with zero misses. Two first-step misses occurred in direct-client runs that sent audio before the running notification. The measurement starts at the scheduled replay tick or the last live packet for that step. Queue wait is included. Network transport, browser buffering and physical capture and playback are outside this measurement. The server can absorb up to 1 s of delayed microphone audio, subject to queue and pacing limits. Longer stalls end the session.
 
-**Running the browser application locally.** `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app` serves the hosted interface at http://127.0.0.1:7860/ with the two excerpts (add `RTT_AUDIO_DIR` for a local copy of the recording library). The server code in `hosted/` and the page in `demo/browser/` are the files deployed to the Space; the deployment differs only in configuration (origin, private Hub weights and audio, access mode). The weights are checked against their SHA-256 digests before loading, as in the deployment.
+**Browser playback alignment.** In one 300 s replay the 5th–95th percentile range of the displayed step relative to the browser’s audio output clock was −14 to +7 ms, with a −2 ms median and 0.04 ms/min drift. This compares browser clocks. Output-device delay, for example from Bluetooth, may be unavailable to the browser.
 
-**Recording library (hosted only).** 1,126 options from 405 meetings: the 44 complete held-out meetings, and three continuous five-minute windows (start, middle, end of the available range, chosen from meeting length alone) from each of the 361 TRAIN and DEV meetings, with one window withheld for a documented content concern; plus the two excerpts. The private audio library stores lossless FLAC checked sample for sample against the source recordings. The application serves selected windows as WAV. Replay windows are at most 300 s, start from an empty model state, recompute the forecasts, and are not part of any evaluation. The 44 held-out meetings were never excluded from the local menu; they were left out of an earlier library inventory by scoping only. Replaying them recomputes forecasts that differ from the stored (float16) evaluation arrays by about 1e-4 on average and by at most a few 1e-3 in the cases checked, and changes no scored result.
+**Physical microphone history and current tests.** On 26 November the owner reported successful hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. Later browser regressions exercised Replay, Live + Replay and Live with simulated microphone inputs, including channel mapping and consent withdrawal. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference, and automatic wake after platform inactivity remain unmeasured.
 
-Server-side decision time on CPU Basic (scheduled tick, or last live packet, to decision) varies between runs: medians 16-37 ms and maxima 31-82 ms across replays of 70-300 s, browser microphone sessions with a simulated device and paced generated-audio sessions, with no step over 100 ms in more than 8,000 steps without injected network stalls (earlier runs: English and Mandarin 700-step replays, medians 19.9 and 22.5 ms; independent repeat 33.6 and 34.2 ms). One earlier 120 s browser microphone session had one step at 115 ms in 1,200, and a non-browser client that sent audio before the running notification saw first-step misses. During a 300 s replay the displayed step stayed within -14 to +7 ms of the browser audio output clock (median -2 ms, drift 0.04 ms/min); device output latency (for example Bluetooth) is not always reported to the browser. Timing excludes network transport, browser buffering, capture and playback.
+**Privacy and origin checks.** Hosted microphone audio is streamed over an encrypted connection and processed in memory. The app writes neither microphone audio nor session history to disk. The hosting proxy may reflect the requesting origin in CORS headers without credentials. Application tickets and inference WebSockets still require the app’s own origin.
 
-Live sessions need a steady connection: the server queues up to 1 s of 20 ms audio packets, so a brief network stall followed by a catch-up burst does not end the session, while longer stalls end it with a connection message. Time a queued step waits is included in the reported processing time and counts toward deadline misses. The Hugging Face proxy in front of the Space reflects the requesting origin in CORS headers (without credentials); this is an infrastructure behaviour, and the application itself accepts session tickets and WebSocket connections only from its own origin.
+## Scientific protocol and results
 
-Not measured or not run: browser-to-server latency, microphone-to-playback offset and drift, sessions beyond 120 s, concurrent users beyond the busy response of the one-session policy, and wake-up after idle. Functional use of all three modes with physical microphones was checked by hand and is not a quantitative measurement.
+The streaming engine receives 16 kHz audio for each participant, advances every 100 ms and uses only audio available by that tick. The deployed inference pipeline uses no transcript or label. The offline research comparison includes the acoustic and semantic extensions listed below.
+
+### Policies
+
+| Policy | `--policy` | Description |
+|---|---|---|
+| GB Policy | – | previous gradient-boosted policy: two classifiers on 46 causal features; **live-demo default** |
+| Temporal Policy | `temporal` | transformer over the last 10 s of FA Predictor outputs, without support alignment |
+| SA Policy | `sa` | the same network trained with support-aligned targets; **strongest policy in the primary automatic evaluation** |
+| SA + Audio | `sa_audio` | SA Policy with a frozen XLS-R acoustic branch |
+| SA + Text | `sa_text` | SA Policy with a causal streaming-ASR and Qwen text branch |
+
+The live demo keeps the GB Policy. The SA Policy is better under the primary automatic evaluation, but the human study did not show a reliable overall preference for it, so the demo was not switched.
+
+### Corpora and split
+
+| Corpus | Language | Role |
+|---|---|---|
+| [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) | English | multiparty meetings |
+| [AliMeeting](https://www.openslr.org/119/) | Mandarin | multiparty meetings |
+
+Meetings from AMI and AliMeeting have distinct roles in the released policy pipeline. For the SA Policy, the training epoch is selected with 287 of the 327 training meetings used for fitting and 40 held out; the selected configuration is then retrained on all 327 training meetings to that epoch, and this final checkpoint is the one evaluated on the held-out meetings. The FA Predictor is fitted on the 327 training meetings; its checkpoint was selected on the 34 development meetings, which were not used to fit its parameters. The GB Policy is fitted on the same 34-meeting development set, on which the operating points of the temporal policies are also chosen. Final policy evaluation uses 44 held-out meetings (24 AMI, 20 AliMeeting). The held-out meetings were evaluated once after the models were frozen, but had been used for an earlier FA Predictor evaluation and an earlier policy generation, so they are not described as untouched. Two meetings are excluded according to [the exclusion list](../configs/exclusions.json). The complete AMI and AliMeeting corpora are not included in this repository (two short demonstration excerpts are; see [Recording sources](#recording-sources)); users must obtain the corpora from their official sources under the original licences. Please cite the corpora: J. Carletta et al., "The AMI Meeting Corpus: A Pre-announcement", MLMI 2005 ([doi:10.1007/11677482_3](https://doi.org/10.1007/11677482_3)); F. Yu et al., "M2MeT: The ICASSP 2022 Multi-Channel Multi-Party Meeting Transcription Challenge", ICASSP 2022 ([doi:10.1109/ICASSP43922.2022.9746465](https://doi.org/10.1109/ICASSP43922.2022.9746465)).
+
+### Detailed results
+
+All results are on held-out meetings, as reported in the paper. Intervals are 95% intervals.
+
+#### FA Predictor
+
+| | AMI (24 meetings) | AliMeeting (20 meetings) |
+|---|---|---|
+| Future-activity AUPRC | 0.823 [0.802, 0.843] | 0.855 [0.835, 0.875] |
+| Best rule-baseline AUPRC | 0.620 | 0.709 |
+| Shift/hold AUROC at 0 / 200 / 500 / 1000 ms | 0.781 / 0.822 / 0.842 / 0.835 | 0.828 / 0.838 / 0.838 / 0.831 |
+| Next-speaker top-1 accuracy at 500 ms | 0.620 [0.588, 0.650] | 0.811 [0.693, 0.906] |
+| Chance level for next-speaker accuracy | 0.34 | 0.72 |
+
+These come from the single held-out FA Predictor evaluation performed after the model was frozen. The best rule baseline is the best of three rule baselines (speaker change, release plus a delay, silence threshold). On AMI the next-speaker accuracy is clearly above chance. On AliMeeting its interval includes the chance level (and a rule baseline reaches 0.792), so that metric does not show an advantage.
+
+#### Action policies
+
+44 held-out meetings (24 AMI, 20 AliMeeting). Intervals are meeting-level bootstrap intervals.
+
+| | GB Policy | SA Policy | SA − GB |
+|---|---|---|---|
+| Macro-F1, 0–0.50 s window | 0.329 | 0.369 | +0.040 [0.018, 0.061] |
+| Cut-ins per agent-hour | 3.67 | 1.06 | −2.61 (about 71% fewer) |
+| False starts per agent-hour | 16.90 | 4.06 | −12.84 (about 76% fewer) |
+| Macro-F1, legacy corpus-event evaluation | 0.305 | 0.262 | −0.042 [−0.055, −0.028] |
+
+- **The ordering depends on the evaluation.** The SA Policy is better under the primary plausibility-filtered evaluation; the legacy corpus-event evaluation orders the two policies the other way. Neither is presented as universally superior.
+
+#### Human study
+
+Blind rating of emitted decisions: 12 raters (English and Mandarin) rated 120 clips of decisions made by the two policies.
+
+- Mean rating difference SA − GB: **−0.29** on a 5-point scale, 95% CI [−0.80, 0.21].
+- **There is no reliable overall difference**, so the study does not show a listener preference for either policy. The live demo therefore keeps the GB Policy.
+
+#### Real-time performance
+
+End-to-end decision latency (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included.
 
 ## Verification status
 

@@ -11,12 +11,7 @@ Each file is one participant's close-talk channel: 16 kHz, 16-bit, mono, 70 s, t
 
 ## Use
 
-```
-python scripts/fetch_weights.py --archive PATH_OR_URL
-python scripts/demo/serve.py --port 8791
-```
-
-The page lists both excerpts in its meeting menu (English is pre-selected). Pressing Start replays the four channels through the unchanged causal frontend, FA Predictor and GB Policy at real-time pace, so the displayed forecasts, actions and latency are computed during the replay and nothing is stored or scripted. The same two excerpts can be used with the timing benchmark, for example `--meetings ami-excerpt:ES2003a_980-1050`. If the full corpora are prepared, their meetings appear in the same menu.
+Follow the [browser demo instructions](../../README.md#run-locally) and select the English or Mandarin quick-start. Replay computes forecasts, actions and timing from the four channels as the audio plays. The excerpts are also available in the advanced USB demo and the timing benchmark, for example `--meetings ami-excerpt:ES2003a_980-1050`. The [demonstration guide](../../docs/reproduce.md#8-browser-demonstration) explains how the two interfaces use additional recordings.
 
 ## Why these windows
 
@@ -29,7 +24,7 @@ Both windows were chosen from the voice-activity labels of the repository's own 
 
 A speaker change is two successive speech onsets by different speakers. These counts come from our own voice-activity labels, not from the corpora's annotations, and they are only a description of the window.
 
-ES2003a is a low-overlap meeting: the English excerpt shows turn changes, pauses and a few acknowledgements, but little overlap. The only ES2003a windows with more overlap (about 2.6 % to 4.7 %) are the opening introductions, which spell out participants' full names and a personal remark about where a speaker used to live, so they were not used. The Mandarin excerpt supplies the overlap and backchannel behaviour.
+ES2003a is a low-overlap meeting: the English excerpt shows turn changes, pauses and a few acknowledgements, but little overlap. The more overlapping ES2003a windows (about 2.6% to 4.7%) contained opening introductions and were excluded after transcript review. The Mandarin excerpt offers more examples of overlap and brief acknowledgements.
 
 ## Initial state and warm-up
 
