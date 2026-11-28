@@ -131,13 +131,13 @@ The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.s
 
 ### Run locally
 
-[Install from a checkout](../README.md#run-locally), then launch the browser server with the frozen archive:
+Follow the [README setup instructions to launch and open the browser app](../README.md#run-locally). Both bundled 70 s recordings are available immediately.
 
-```sh
-RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
-```
+- **Replay** plays a recording and shows each participant on a separate lane.
+- **Live + Replay** pairs one browser microphone with one selected recorded channel. Use headphones in this mode.
+- **Live** uses one browser microphone. Everyone sharing it is treated as one participant.
 
-Visit [http://127.0.0.1:7860/](http://127.0.0.1:7860/). Both bundled 70 s excerpts are available without corpus downloads. Replay uses recorded participant channels. Live + Replay uses one browser microphone and one selected recorded channel. Live uses one browser microphone, with everyone sharing it treated as one participant. Replay and Live + Replay allow up to 300 s per session when the chosen recording is long enough. Live allows up to 120 s, and the server runs one inference session at a time. For microphone modes, obtain permission from everyone audible, tick the consent box and allow browser access. The device menu populates after permission. Use headphones for hybrid playback.
+Replay and Live + Replay can run for up to 300 s when the selected recording is long enough. Live can run for up to 120 s. The server runs one inference session at a time. For microphone modes, get consent from everyone audible, tick the consent box and grant microphone access in the browser. The device menu populates after permission.
 
 The base dependencies are defined in `pyproject.toml`. From the repository root, `python -m pip install -r requirements.txt` invokes the same editable install. The inference frontend uses Silero VAD 6.2.3 and the frozen GB Policy uses scikit-learn 1.9.0. These are pinned so a clean installation uses the verified frontend and can load the serialized policy. Use `python scripts/verify.py` after installing the [frozen weights](../weights/README.md) when validating a different machine.
 
@@ -145,19 +145,19 @@ The base dependencies are defined in `pyproject.toml`. From the repository root,
 
 The hosted library contains 1,126 approved entries from 405 meetings, plus the two packaged excerpts. It includes 44 complete held-out recordings and three five-minute windows (start, middle and end, selected by meeting length) per TRAIN and DEV meeting, with one AMI opening window withheld. The library stores sample-verified lossless FLAC. The application serves selected windows as WAV with credits and licence links. The interface labels the partition and lets visitors choose the meeting, window, start time, duration and recorded participant channel.
 
-If you already have an authorised local copy of the verified library, set `RTT_AUDIO_DIR=/path/to/library` in the launch command. The directory must hold the approved `manifest.json` and its matching `audio/` FLAC tree. The default open mode requires the approved manifest digest and applies the same withheld-window exclusion as the hosted app. Preparing the research corpora for evaluation creates a different manifest for the advanced USB demo below.
+If you already have an authorised local copy of the verified library, run `export RTT_AUDIO_DIR=/path/to/library` before starting the browser app. The directory must hold the approved `manifest.json` and its matching `audio/` FLAC tree. The default open mode requires the approved manifest digest and applies the same withheld-window exclusion as the hosted app. Preparing the research corpora for evaluation creates a different manifest for the advanced USB demo below.
 
 Every replay begins from an empty engine state and recomputes predictions. For the packaged excerpts, the outputs match the corresponding window when the engine starts at the same sample in the full recording. Continuous replay from the start of a meeting has a different history. For the held-out recordings checked, replay forecasts differed from stored float16 evaluation arrays by about 1e-4 on average and at most a few 1e-3. These replays illustrate the system and are outside the reported evaluation. [Excerpt preparation, timing and warm-up](../data/demo_clips/README.md)
 
 ### Advanced local USB demo
 
-Use the legacy local interface to access multiple microphones attached to the server computer or to replay directly from a prepared corpus manifest. It also supports the packaged excerpts. Install the verified weights with `scripts/fetch_weights.py` first, then run:
+Use the advanced USB interface when you need multiple microphones attached to the machine running the server, or want to replay from a prepared corpus manifest. It also supports the packaged excerpts. Install the verified weights with `scripts/fetch_weights.py`, then run the launcher from the repository root.
 
 ```sh
-python scripts/demo/serve.py --port 8791
+python scripts/demo/serve.py
 ```
 
-Open [http://127.0.0.1:8791/](http://127.0.0.1:8791/). This interface lists prepared meetings by partition when `processed/manifest.csv` exists under the data directory (`data/` by default, or `RTT_DATA_DIR`). For USB capture, the microphones must be visible to the host's PortAudio installation. Capture is local and the default logs contain numerical states.
+Open the address printed by the launcher. The USB interface lists prepared meetings by partition when `processed/manifest.csv` exists under the data directory (`data/` by default, or `RTT_DATA_DIR`). For USB capture, the microphones must be visible to the host's PortAudio installation. Capture is local and the default logs contain numerical states.
 
 ### Hosted verification and limits
 

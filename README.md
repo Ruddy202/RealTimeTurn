@@ -39,7 +39,7 @@ The held-out meetings had been used in earlier evaluations. Acoustic and text ex
 
 ## Demonstration
 
-The online application opens without an account or access code. The same browser application runs locally and supports Replay, Live + Replay and Live. The hosted library has 1,126 approved options from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. Local users start with the two packaged excerpts and can add a compatible local library. [Online demo](https://ruddy-realtimeturn.hf.space/) · [Demo modes, library and hosted verification](docs/reproduce.md#8-browser-demonstration)
+The online application opens without an account or access code. The same browser application runs locally and supports Replay, Live + Replay and Live. The hosted library has 1,126 approved options from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. The local app starts with the two packaged excerpts and can use an approved local copy of the recording library. [Demo modes, recording sources and verification](docs/reproduce.md#8-browser-demonstration)
 
 ## Run locally
 
@@ -53,7 +53,7 @@ python -m pip install -e .
 RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
 ```
 
-Open [http://127.0.0.1:7860/](http://127.0.0.1:7860/) and choose English or Mandarin Replay. The archived weights are verified at startup. The frozen archive is distributed separately through the restricted reviewer route. [Weights and checksums](weights/README.md) · [CPU setup, optional library and advanced USB demo](docs/reproduce.md#8-browser-demonstration)
+Once the server reports that it is ready, [open the local browser demo](http://127.0.0.1:7860/) and choose English or Mandarin under **Quick start**. The app verifies the frozen weights at startup. Reviewers obtain the archive separately through the restricted route. [Weights and checksums](weights/README.md) · [Optional recording library](docs/reproduce.md#recording-sources)
 
 ## Reproducibility
 
