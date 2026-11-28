@@ -18,7 +18,7 @@ RealTimeTurn processes participant audio in 100 ms steps. Its causal future-acti
   <img src="docs/images/demo_browser_replay.png" alt="Four-participant Mandarin AliMeeting replay in RealTimeTurn. Participant lanes show four forecast horizons, detected speech, uncertainty and past policy selections. SPK8016 is speaking, and the current action is WAIT.">
 </p>
 
-*The browser demo replaying the AliMeeting R8001_M8004 quick-start excerpt using the GB Policy. The observation panel shows current speech, policy decisions, recent selections and server processing time. [AliMeeting excerpt credits and CC BY-SA 4.0 licence](data/demo_clips/ATTRIBUTION.md)*
+*The browser demo 65 s into the Mandarin quick-start excerpt (AliMeeting R8001_M8004) with the GB Policy. Circles mark BACKCHANNEL and triangles SPEAK selections; the right edge of each lane is the current audio position. [AliMeeting excerpt credits and CC BY-SA 4.0 licence](data/demo_clips/ATTRIBUTION.md)*
 
 ## Architecture
 
@@ -39,7 +39,7 @@ The held-out meetings had been used in earlier evaluations. Acoustic and text ex
 
 ## Demonstration
 
-The online application opens without an account or access code. The same browser application runs locally and supports Replay, Live + Replay and Live. The hosted library has 1,126 approved options from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. The local app starts with the two packaged excerpts and can use an approved local copy of the recording library. [Demo modes, recording sources and verification](docs/reproduce.md#8-browser-demonstration)
+The [online demo](https://ruddy-realtimeturn.hf.space/) opens without an account or access code and runs the browser application in this repository ([hosted/](hosted/), [demo/browser/](demo/browser/)), in Replay, Live + Replay and Live modes. Its deployment configuration, credentials and private model and recording stores are not part of the repository. Online, the recording library offers 1,126 entries from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. Locally, the same app starts with the two packaged excerpts and can use an approved local copy of the library. An advanced local interface for several USB microphones is also included. [Demo modes, recording sources, USB interface and verification](docs/reproduce.md#8-browser-demonstration)
 
 ## Run locally
 

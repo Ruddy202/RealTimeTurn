@@ -35,6 +35,7 @@ python scripts/fa/compare_dev.py                    # development comparison of 
 cp -r $RTT_DATA_DIR/models/fa/fa_long $RTT_DATA_DIR/models/fa/fa_predictor
 python scripts/fa/evaluate_test.py                  # single evaluation on the test meetings
 python scripts/fa/summary.py --split test
+bash scripts/fa/run_baselines_auc.sh                # threshold-free AUROC of the rule baselines
 bash scripts/fa/run_ablations.sh                    # feature ablations
 python scripts/fa/ablation.py
 ```
@@ -71,6 +72,7 @@ for policy in temporal sa; do
   python scripts/policy/score.py --policy $policy
   python scripts/policy/evaluate.py --policy $policy
 done
+python scripts/heldout/audit_masks.py               # rates of the plausibility masks on the development meetings
 ```
 
 SA + Audio needs the frozen XLS-R encoder (`RTT_XLSR_MODEL`):
@@ -143,7 +145,7 @@ The base dependencies are defined in `pyproject.toml`. From the repository root,
 
 ### Recording sources
 
-The hosted library contains 1,126 approved entries from 405 meetings, plus the two packaged excerpts. It includes 44 complete held-out recordings and three five-minute windows (start, middle and end, selected by meeting length) per TRAIN and DEV meeting, with one AMI opening window withheld. The library stores sample-verified lossless FLAC. The application serves selected windows as WAV with credits and licence links. The interface labels the partition and lets visitors choose the meeting, window, start time, duration and recorded participant channel.
+The online library contains 1,126 approved entries from 405 meetings, plus the two packaged excerpts. It includes 44 complete held-out recordings and three five-minute windows (start, middle and end, selected by meeting length) per TRAIN and DEV meeting, with one AMI opening window withheld. The library stores sample-verified lossless FLAC. The application serves selected windows as WAV with credits and licence links. The interface labels the partition and lets visitors choose the meeting, window, start time, duration and recorded participant channel.
 
 If you already have an authorised local copy of the verified library, run `export RTT_AUDIO_DIR=/path/to/library` before starting the browser app. The directory must hold the approved `manifest.json` and its matching `audio/` FLAC tree. The default open mode requires the approved manifest digest and applies the same withheld-window exclusion as the hosted app. Preparing the research corpora for evaluation creates a different manifest for the advanced USB demo below.
 
@@ -167,7 +169,7 @@ Open the address printed by the launcher. The USB interface lists prepared meeti
 
 **Browser playback alignment.** In one 300 s replay the 5th–95th percentile range of the displayed step relative to the browser’s audio output clock was −14 to +7 ms, with a −2 ms median and 0.04 ms/min drift. This compares browser clocks. Output-device delay, for example from Bluetooth, may be unavailable to the browser.
 
-**Physical microphone history and current tests.** On 26 November the owner reported successful hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. Later browser regressions exercised Replay, Live + Replay and Live with simulated microphone inputs, including channel mapping and consent withdrawal. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference, and automatic wake after platform inactivity remain unmeasured.
+**Microphone tests.** *Physical, earlier deployment:* on 26 November the authors used the hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. *Simulated, final deployment:* automated browser regressions exercised Replay, Live + Replay and Live with generated microphone input, including channel mapping and consent withdrawal. *Device access, final deployment:* Chrome listed and opened the physical microphones of a Linux test machine in both the online and local apps; this confirms device selection and capture, not speech-driven behaviour. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference and automatic wake after platform inactivity remain unmeasured.
 
 **Privacy and origin checks.** Hosted microphone audio is streamed over an encrypted connection and processed in memory. The app writes neither microphone audio nor session history to disk. The hosting proxy may reflect the requesting origin in CORS headers without credentials. Application tickets and inference WebSockets still require the app’s own origin.
 
@@ -185,7 +187,7 @@ The streaming engine receives 16 kHz audio for each participant, advances every 
 | SA + Audio | `sa_audio` | SA Policy with a frozen XLS-R acoustic branch |
 | SA + Text | `sa_text` | SA Policy with a causal streaming-ASR and Qwen text branch |
 
-The live demo keeps the GB Policy. The SA Policy is better under the primary automatic evaluation, but the human study did not show a reliable overall preference for it, so the demo was not switched.
+The live demo keeps the GB Policy because the human study showed no reliable overall preference for the SA Policy ([Human study](#human-study)).
 
 ### Corpora and split
 
