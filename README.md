@@ -17,7 +17,7 @@ Rutherford A. Patamia<sup>1</sup> &nbsp;·&nbsp; Tianyuan Liu<sup>1</sup> &nbsp;
 </div>
 
 <p align="center">
-  <img src="docs/images/demo_ami_replay.png" alt="The RealTimeTurn live interface replaying an AMI meeting with the GB Policy: the selected action with a plain-language explanation, per-participant lanes with four future-activity bands, speech and uncertainty, a diagram of the system and a decision-latency panel" width="100%">
+  <img src="docs/images/demo_browser_replay.png" alt="The RealTimeTurn browser interface replaying a four-speaker Mandarin meeting excerpt with the GB Policy: one coloured lane per participant with four forecast rows, detected speech, uncertainty and selected BACKCHANNEL and SPEAK markers on a time axis ending at the audio playback position, with a summary row of current speech, the policy decision, server processing time and recent selections.">
 </p>
 
 <p align="center"><em>The live interface replaying an AMI meeting with the GB Policy. Left: the selected action and an explanation, then per-participant lanes with four future-activity bands, current speech, uncertainty and action markers. Right: how the system is built, and decision latency against the 100 ms deadline. Meeting audio: AMI Meeting Corpus (CC BY 4.0); only model outputs are shown.</em></p>
@@ -147,6 +147,19 @@ python scripts/verify.py
 
 ## Demo
 
+Two local interfaces run the same frozen causal frontend, FA Predictor and GB Policy.
+
+**Browser interface (the same application as the hosted demonstration).** With the weights archive in hand:
+
+```
+pip install -r requirements.txt
+RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
+```
+
+Open http://127.0.0.1:7860/. It offers Replay, Live + Replay and Live. The browser captures the microphone, and a dropdown lists the connected microphones once microphone access is allowed (tick the consent box). `localhost` counts as a secure context, so no certificate is needed. Replay includes the two excerpts below; if you hold a local copy of the recording library (`manifest.json` and `audio/`), add `RTT_AUDIO_DIR=/path/to/library`. The interface, timing contract and outputs are those of the hosted version; it serves one session at a time.
+
+**USB multi-microphone interface.**
+
 ```
 python scripts/demo/serve.py --port 8791
 ```
@@ -163,11 +176,11 @@ The same frozen causal frontend, FA Predictor and GB Policy also run in a separa
 
 - **Recordings:** 1,126 selectable recordings from 405 AMI and AliMeeting meetings, plus the two quick-start excerpts above. They are the 44 complete held-out meetings (labelled *Held-out*) and, for each of the 361 TRAIN and DEV meetings, three continuous five-minute windows (start, middle and end of the meeting, chosen from its length alone; one window is withheld for a documented content concern). These are not complete meetings except for the held-out ones. You can choose the start, the length (up to 300 s) and the participant channel. Each recording is labelled with its partition (train, dev or held-out) and the page says what that means; every replay starts from an empty model state and recomputes the forecasts, so the demonstration illustrates the system and is not an evaluation. The private library stores lossless FLAC checked sample for sample against the source recordings. The application serves the selected audio window as WAV, with corpus credits and licence links.
 - **Modes:** Replay; Live + Replay (the browser microphone plus one recorded participant); Live (one participant, with no separation of speakers who share the microphone). It selects actions and produces no speech, and it serves one session at a time (replay up to 300 s, Live up to 120 s).
-- **Observation interface:** the browser-hosted layout aligns participant forecasts, probabilities and policy actions. Change source ends the current session and returns to setup. Research details can be expanded during playback. Local installations use the separately maintained USB-capable interface described above.
+- **Observation interface:** the same browser application as `python -m hosted.app` above. Participant forecasts, scores and policy actions share one time axis whose right edge is the audio playback position; Research details explain each element and can be opened during playback. The USB multi-microphone interface remains local only, because it reads microphones attached to the server machine.
 - **Audio and privacy:** the browser streams 16 kHz microphone audio over an encrypted connection; the server processes it in memory and stores no audio or session history. Microphone modes ask for consent from everyone audible.
 - **Frozen artifacts:** the three files it needs (`fa_predictor.pt`, `gb_policy.joblib`, `feature_stats.npz`) are the ones in the weights archive, fetched from a private model repository at a pinned revision and checked against their SHA-256 digests before loading.
 - **Agreement with this repository:** with the same 1,600-sample chunks and an empty initial state, candidate, fired and final actions were identical to the local engine at every tested step (both 700-step excerpt replays and generated-audio microphone runs). Forecasts differ by at most 5.4e-6. Policy probabilities are identical except at Mandarin steps 255 and 572 (maximum difference 1.047e-3, above our 1e-3 tolerance), where CPU-backend arithmetic moves forecasts across tree splits; disabling oneDNN locally removes the difference. Agreement is therefore at the action level, not bitwise.
-- **Server-side timing** (scheduled tick, or last live packet, to decision, on 2 vCPU): medians 20-34 ms and maxima up to 70 ms across two runs of both replays and a generated-audio microphone run; no step above 100 ms in 3,100 steps, and, in a separate 120 s Live session driven by a paced test client with generated audio, none in 1,200 steps (maximum 58.8 ms; not part of the 3,100). These exclude network transport, browser buffering and microphone-to-playback alignment, vary between runs, and do not cover several users or wake-up after idle. The local benchmark above is unchanged.
+- **Server-side timing** (scheduled tick, or last live packet, to decision, on 2 vCPU): medians 16-37 ms and maxima 31-82 ms across runs, with no step over 100 ms in more than 8,000 steps without injected network stalls; one earlier 120 s browser microphone session had one step at 115 ms in 1,200. Live sessions tolerate up to 1 s of network delay (queue waits count in the timing). In a 300 s replay the displayed step stayed within -14 to +7 ms of the browser audio clock. Timing excludes network transport and microphone-to-playback alignment.
 
 Details and the checks that were not run are in [docs/reproduce.md](docs/reproduce.md#8-browser-hosted-demonstration-separate-deployment).
 
@@ -189,7 +202,8 @@ reproduces the rating-study statistics from the de-identified ratings in this re
 configs/    scientific settings: seeds, grids, thresholds, splits, excluded meetings
 rtt/        library: FA Predictor, frontend features, policies, evaluation, live engine
 scripts/    data preparation, FA and policy training, held-out evaluation, timing, demo server, verification
-demo/       browser interface of the live demo
+demo/       USB multi-microphone interface (index.html) and the hosted browser interface (browser/)
+hosted/     server for the browser interface, as deployed (python -m hosted.app)
 docs/       reproduction guide and rating-study description
 data/study/ de-identified rating-study responses
 data/demo_clips/  two short, separately licensed excerpts (AMI, AliMeeting) for the demo, with checksums and attribution

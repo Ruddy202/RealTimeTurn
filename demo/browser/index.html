@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>RealTimeTurn · Research demonstration</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper:#fbfcfc; --panel:#fff; --surface:#edf2f3; --ink:#172633; --muted:#46606a;
+  --p0:#0f6e78; --p1:#b02a68; --p2:#4f6b0f; --p3:#8f6500; --p4:#4a5568; --line:#cbd8dc; --control:#7a8f96; --focus:#09675e; --link:#09645b; --active:#e8f4f2; --button:#09645b;
+  --button-ink:#fff; --bad:#972d29; --warn:#78501c; --good:#21603f;
+  --bc:#6343a4; --speak:#943d1d; --voice:#263d46; --heat:36,99,169; --grid:#d9e2e4;
+  --wash:#e8eff2; --chart:#334b54; --absence:#dbe5e9;
+  font:15px/1.4 system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0;background:var(--paper);color:var(--ink)}
+button,input,select,summary {font:inherit;color:inherit}
+a {color:var(--link);text-underline-offset:.17em}
+:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+button,select,input[type=number] {min-height:36px;border:1px solid var(--control);border-radius:6px;background:var(--panel)}
+button {padding:5px 12px;cursor:pointer}
+button:disabled {cursor:default;color:var(--muted);background:var(--surface)}
+select,input[type=number] {padding:4px 8px;max-width:100%;min-width:0}
+input[type=checkbox] {accent-color:var(--focus);width:17px;height:17px;margin:0;flex:none}
+summary {cursor:pointer}
+h1,h2,h3,p {margin:0}
+h2 {font-size:1.12rem}
+h3 {font-size:1rem}
+small,.small {font-size:.84rem;color:var(--muted)}
+.wrap {max-width:1500px;margin:auto;padding-inline:clamp(14px,2vw,28px)}
+.masthead {padding-block:18px 11px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top,.sessionbar,.operator,.choice-row,.legend,.axis,.schedule,.lane-head {display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.top {justify-content:space-between}
+h1 {font-size:1.67rem;line-height:1.12;letter-spacing:-.045em}
+h1 span {color:var(--link)}
+nav {display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.89rem}
+.purpose {margin-top:5px;color:var(--muted);max-width:72ch}
+.pipeline {display:flex;gap:3px 9px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:.87rem}
+.pipeline strong {font-weight:650}
+.pipeline .pipe-arrow {color:var(--muted)}
+.streaming .masthead {padding-block:9px 7px}
+.streaming .purpose {display:none}
+.streaming .pipeline {margin-top:4px}
+.streaming h1 {font-size:1.37rem}
+.setup {padding-block:20px 6px}
+.section-heading {margin-bottom:7px}
+.modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode-button {text-align:left;padding:8px 12px;min-height:68px}
+.mode-button strong,.mode-button span {display:block}
+.mode-button span {color:var(--muted);font-size:.86rem;margin-top:2px}
+button[aria-pressed=true] {background:var(--active);border-color:var(--focus)}
+.choice-row {margin-top:10px}
+.choice-row button {font-size:.88rem}
+.library {margin-top:9px;border-top:1px solid var(--line);padding-top:7px}
+.library summary {color:var(--link);font-size:.9rem;font-weight:650}
+.control-grid {display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin-top:8px}
+.control-grid label {display:grid;gap:3px;min-width:0;font-size:.87rem}
+.control-grid .meeting {flex:1 1 260px}
+.control-grid input[type=number] {width:106px}
+.setup-note {margin-top:8px;font-size:.85rem;color:var(--muted)}
+.consent {margin-top:10px;padding:10px 12px;border-left:3px solid var(--warn);background:var(--surface)}
+.consent label,.check {display:flex;align-items:center;gap:8px}
+.inline-check > span {display:flex;align-items:center;gap:8px}
+.consent p {margin-top:4px;font-size:.85rem;color:var(--muted)}
+.notice {position:sticky;top:0;z-index:3;background:var(--paper);padding-block:5px}
+.sessionbar {justify-content:space-between;min-height:38px}
+.streaming .sessionbar {background:var(--surface);border-radius:7px;padding:3px 7px}
+.statusline {display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+#stTxt {font-weight:730;text-transform:capitalize}
+#sessionSource {font-size:.87rem;color:var(--muted)}
+.primary {background:var(--button);color:var(--button-ink);border-color:var(--button);font-weight:700}
+.operator {gap:6px 10px}
+.operator label {font-size:.87rem}
+.operator select {min-height:33px}
+.session-progress {display:flex;align-items:center;gap:8px;flex:1 1 120px;min-width:0}
+.session-progress progress {width:100%;min-width:38px;height:8px;accent-color:var(--focus)}
+#elapsed {white-space:nowrap;font-size:.85rem;font-variant-numeric:tabular-nums}
+.alert {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;
+  background:var(--panel);border-left:3px solid var(--bad);padding:6px 10px;margin-top:6px;color:var(--bad)}
+.alert button {color:var(--bad)}
+.now {margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:.86rem}
+.metric {min-height:102px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
+.metric + .metric {border-left:1px solid var(--line)}
+.metric strong {display:block;font-size:.8rem;letter-spacing:.025em;color:var(--muted)}
+.metric-value {display:block;font-weight:700;margin-top:2px}
+#nowForecast {font-weight:560}
+.metric small {display:block;margin-top:2px}
+#nowTiming.bad #deadline,#nowTiming.bad #misses {color:var(--bad)}
+#processing {font-variant-numeric:tabular-nums}
+.legend {font-size:.84rem;color:var(--muted);padding:5px 8px;border-radius:6px;background:var(--surface)}
+.legend strong {color:var(--ink)}
+.legend i {display:inline-block;vertical-align:middle;width:17px;margin-right:4px}
+.legend .forecast-key {height:9px;background:linear-gradient(90deg,rgba(var(--heat),.22),rgb(var(--heat)))}
+.legend .voice-key {height:6px;background:linear-gradient(90deg,var(--p0) 0 20%,var(--p1) 20% 40%,var(--p2) 40% 60%,var(--p3) 60% 80%,var(--p4) 80%)}
+.legend .unc-key {height:0;border-top:2px solid var(--chart);transform:rotate(-12deg)}
+.symbol-bc {color:var(--bc)}
+.symbol-sp {color:var(--speak)}
+#introInstruction {margin:10px 0;font-size:.91rem;color:var(--muted)}
+.timeline {--lane-columns:minmax(130px,11rem) minmax(0,1fr) 5rem 7.15rem 6.75rem;--plot-labels:5.45rem}
+.lanes {background:var(--panel)}
+.lane,.track-head,.axis {display:grid;grid-template-columns:var(--lane-columns);gap:8px;align-items:center}
+.track-head {font-size:.8rem;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--line)}
+.track-head > span:nth-child(n+3) {text-align:center}
+.lane {height:86px;padding:3px 8px;border-bottom:1px solid var(--line)}
+.lane {box-shadow:inset 4px 0 var(--lane,var(--focus))}
+.lane.is-speaking {background:var(--active);box-shadow:inset 6px 0 var(--lane,var(--focus))}
+.lane-head {display:grid;align-content:safe center;gap:1px;min-width:0;max-height:78px;overflow:auto;
+  scrollbar-width:thin;font-size:.82rem;line-height:1.12}
+.lane-title {font-size:.93rem;font-weight:690;overflow-wrap:anywhere;color:var(--lane,var(--ink))}
+.lane-channel,.lane-level {color:var(--muted)}
+.lane-number {text-align:center;font-size:1.04rem;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lane-number small {display:block;font-size:.8rem;font-weight:500}
+.lane-number .number-label {display:none}
+.lane-speaking {font-weight:720;color:var(--link)}
+.lane-action {font-weight:690}
+.lane-action.candidate {font-weight:560;color:var(--muted)}
+.lane-level {display:inline-flex;align-items:center;gap:4px}
+.lane-level meter {width:45px;height:11px;accent-color:var(--focus)}
+.plot {display:grid;grid-template-columns:var(--plot-labels) minmax(0,1fr);align-items:start}
+.plot-labels {height:78px;position:relative;text-align:right;padding-right:6px;font-size:.8rem;line-height:1;color:var(--muted)}
+.plot-labels span {position:absolute;right:6px}
+canvas {display:block;width:100%;height:78px}
+.axis {font-size:.84rem;color:var(--muted);padding:2px 8px 0}
+.axis-ticks {grid-column:2;display:flex;justify-content:space-between;margin-left:var(--plot-labels)}
+.axis strong {color:var(--ink)}
+.research {margin-top:13px;border-block:1px solid var(--line);padding-block:7px}
+details > summary:focus-visible {outline-offset:1px}
+.research > summary {font-weight:720;color:var(--link);padding-block:4px}
+.research-body {display:grid;gap:14px;padding-top:8px}
+.research p {margin-top:4px}
+.notes-grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.method-flow {display:grid;gap:4px;margin:8px 0;padding-inline-start:1.5em}
+.method-flow li {padding-inline-start:2px}
+table {width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td {text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+th[scope=row] {white-space:nowrap}
+.lat-chart {height:98px;margin-top:5px;background:var(--panel)}
+footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
+.sr {clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:920px) {
+  .timeline {--lane-columns:minmax(115px,8.5rem) minmax(0,1fr) 4rem 6.5rem 5.3rem}
+  .notes-grid {grid-template-columns:1fr}
+}
+@media(max-width:650px) {
+  button,select,input[type=number] {min-height:44px}
+  .operator select {min-height:44px}
+  .modes {grid-template-columns:1fr}
+  .mode-button {min-height:0}
+  .now {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric {min-height:100px;padding:5px 7px;border-bottom:1px solid var(--line)}
+  .metric + .metric {border-left:0}
+  .metric:nth-child(even) {border-left:1px solid var(--line)}
+  #recentMetric {grid-column:1/-1;height:64px;border-bottom:0}
+  .sessionbar,.operator,.statusline {gap:4px 8px}
+  .session-progress {flex-basis:100%;order:1}
+  .timeline {--plot-labels:5.1rem}
+  .track-head {display:none}
+  .lane {height:auto;min-height:140px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .lane-head,.plot {grid-column:1/-1}
+  .lane-head {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;max-height:none}
+  .plot {grid-row:3}
+  .lane-number {grid-row:2;text-align:left;font-size:.9rem}
+  .lane-number .number-label {display:block}
+  .lane-number .uncertainty-band {display:inline;margin-left:2px}
+  .axis {display:block}
+  .control-grid .meeting {flex-basis:100%}
+  .research table,.research tbody {display:block}
+  .research thead {clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
+  .research tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .research tr > * {border:0;min-width:0;overflow-wrap:anywhere}
+  .research th[scope=row] {grid-column:1/-1}
+  .research td::before {content:attr(data-label) " ";color:var(--muted)}
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#142322; --panel:#1a2d2a; --surface:#213834; --ink:#edf5f2; --muted:#bdcfca;
+    --p0:#5fc6cf; --p1:#f07bb0; --p2:#a9cc5a; --p3:#e0b24a; --p4:#a8b4c4; --line:#465d58; --control:#7f9b95; --focus:#9fdfc8; --link:#a2e4cd; --active:#2c5349; --button:#a2e4cd;
+    --button-ink:#14342a; --bad:#ffc0b8; --warn:#ffd195; --good:#b4ebcc;
+    --bc:#d7c1ff; --speak:#ffb795; --voice:#d0e4ed; --heat:116,181,249; --grid:#41595e;
+    --wash:#24393b; --chart:#c3dbe3; --absence:#37545b;
+  }
+}
+@media(max-width:650px),(max-height:500px){.notice{display:contents}.sessionbar{position:sticky;top:0;z-index:3;background:var(--paper);padding-block:5px}}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto !important;transition:none !important}}
+.credits-more{margin-top:6px}.credits-more ul{margin:6px 0 0;padding-left:1.2em}.credits-more li{margin-bottom:4px}
+.reading{margin:4px 0 10px;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}.reading dt{font-weight:650}.reading dd{margin:0}
+@media(max-width:650px){.reading{grid-template-columns:1fr}.reading dd{margin-bottom:6px}}
+#readingHeading{margin-top:10px;font-size:1rem}
+#readingHeading,#credits,#research{scroll-margin-top:190px}
+@media(max-width:650px),(max-height:500px){#readingHeading,#credits,#research{scroll-margin-top:70px}}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="top">
+      <h1>RealTime<span>Turn</span></h1>
+      <nav aria-label="About this demonstration">
+        <a id="researchLink" href="#research">How it works and research details</a>
+        <a id="creditsLink" href="#credits">Data and attribution</a>
+      </nav>
+    </div>
+    <p class="purpose">See how a conversational system forecasts who might speak next and selects when to wait, acknowledge or take a turn.</p>
+    <div class="pipeline" aria-label="Scientific pipeline">
+      <span>Audio per participant</span><span class="pipe-arrow" aria-hidden="true">→</span>
+      <strong>Future-activity predictor</strong><span>4 horizons</span><span class="pipe-arrow" aria-hidden="true">→</span>
+      <strong>Gradient-boosted policy</strong><span class="pipe-arrow" aria-hidden="true">→</span>
+      <span>WAIT · <b class="symbol-bc">●</b> BACKCHANNEL · <b class="symbol-sp">▲</b> SPEAK</span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="setup" class="setup" aria-labelledby="setupHeading">
+    <h2 class="section-heading" id="setupHeading" tabindex="-1">Explore a conversation</h2>
+    <div class="modes" role="group" aria-label="Interaction mode">
+      <button type="button" class="mode-button" data-mode="replay" aria-pressed="true">
+        <strong>Replay</strong><span>A recorded meeting. No microphone needed.</span>
+      </button>
+      <button type="button" class="mode-button" data-mode="mixed" aria-pressed="false">
+        <strong>Live + Replay</strong><span>You plus one recorded speaker, who cannot hear you.</span>
+      </button>
+      <button type="button" class="mode-button" data-mode="mic" aria-pressed="false">
+        <strong>Live</strong><span>Your microphone only, up to 120 s. One microphone = one participant.</span>
+      </button>
+    </div>
+    <select id="kind" hidden aria-label="Interaction mode"><option value="replay">Replay</option><option value="mixed">Live + Replay</option><option value="mic">Live</option></select>
+    <div id="recordingSetup">
+      <div class="choice-row">
+        <strong>Quick start</strong>
+        <button id="quickEnglish" type="button" data-quick="english">English · 70 s</button>
+        <button id="quickMandarin" type="button" data-quick="mandarin">Mandarin · 70 s</button>
+        <button id="quickFive" type="button" data-quick="ami:EN2001a">Five speakers · 90 s</button>
+      </div>
+      <details class="library" id="library">
+        <summary id="librarySummary">Browse recordings</summary>
+        <div class="control-grid">
+          <label class="meeting">Meeting<select id="meeting"></select></label>
+          <label id="segmentLab">Recording segment<select id="segment"></select></label>
+          <label>Start (seconds)<input id="start" type="number" min="0" value="0" step="0.1"></label>
+          <label>Length (seconds)<input id="duration" type="number" min="0.1" step="0.1"></label>
+        </div>
+      </details>
+      <p id="recordingNote" class="setup-note" aria-live="polite"></p>
+      <div class="control-grid">
+        <label id="speakerLab" hidden>Replay speaker<select id="speaker"></select><small>Recorded channel paired with your microphone</small></label>
+        <label class="check inline-check"><span><input id="aud" type="checkbox" checked> Play replay audio</span></label>
+      </div>
+    </div>
+    <div class="control-grid"><label id="micLab" hidden>Microphone<select id="device"><option value="">Default microphone</option></select><small id="deviceHint" aria-live="polite"></small></label></div>
+    <div id="conLab" class="consent" hidden>
+      <label><input type="checkbox" id="con"> <span>Everyone audible agrees to stream their voice to the server for real-time processing.</span></label>
+      <p id="liveNote">Audio is processed in memory and not stored.<span id="phones"> Use headphones.</span> <a href="#credits" class="credits-jump">Data and attribution</a></p>
+    </div>
+  </section>
+
+  <section class="notice" aria-label="Session and current results">
+    <div class="sessionbar">
+      <div class="statusline"><span role="status" aria-live="polite" id="stTxt">Connecting</span><span id="loadProgress" class="small"></span><span id="sessionSource"></span></div>
+      <div class="session-progress" id="sessionProgress" hidden>
+        <progress id="progress" value="0" max="1" aria-label="Session progress"></progress>
+        <span id="elapsed" aria-label="Elapsed time and session duration"></span>
+      </div>
+      <div class="operator">
+        <label id="timeShown" hidden>Time shown <select id="win"><option selected>15</option><option>30</option><option>60</option></select> s</label>
+        <button type="button" class="primary" id="go" disabled>Start</button><span id="goHint" class="small" hidden>Tick the consent box to enable Start</span>
+        <button type="button" id="changeSource" aria-controls="setup" aria-label="Change source and stop the current session" hidden>Change source</button>
+        <button type="button" id="halt" hidden>Stop</button>
+        <button type="button" id="withdraw" hidden>Withdraw microphone consent</button>
+      </div>
+    </div>
+    <div class="alert" id="alert" hidden><span id="err" role="alert"></span><button type="button" id="retry">Try again</button></div>
+    <section class="now" id="now" aria-label="Session summary" hidden>
+      <p class="metric"><strong id="speechTitle">Speaking now</strong><span class="metric-value" id="nowSpeech"></span></p>
+      <p class="metric"><strong>Display summary (rule-based)</strong><span class="metric-value" id="nowForecast"></span></p>
+      <p class="metric"><strong id="policyTitle">Policy action now</strong><span class="metric-value" id="nowPolicy"></span><small id="nowCandidate"></small></p>
+      <p class="metric" id="nowTiming"><strong>Server processing time</strong><span class="metric-value" id="processing"></span>
+        <small><span id="deadline"></span></small><small><span id="misses"></span></small></p>
+      <p class="metric" id="recentMetric"><strong>Recent selections</strong><span id="nowRecent" class="metric-value"></span><small id="recentWindow"></small></p>
+      <span id="summaryAnnounce" class="sr" aria-live="polite"></span>
+    </section>
+  </section>
+
+  <section class="legend" aria-label="How to read the timelines">
+    <span><i class="forecast-key" aria-hidden="true"></i><strong>Forecast</strong> 0–2 s ahead, darker = likelier</span>
+    <span><i class="voice-key" aria-hidden="true"></i><strong>Speech</strong></span>
+    <span><i class="unc-key" aria-hidden="true"></i><strong>Uncertainty</strong></span>
+    <span><b class="symbol-bc">●</b> BACKCHANNEL</span>
+    <span><b class="symbol-sp">▲</b> SPEAK</span>
+    <span><strong>WAIT</strong> = no action</span>
+    <a href="#readingHeading" id="legendHelp">What these mean</a>
+  </section>
+  <p id="introInstruction" hidden></p>
+  <section class="timeline" id="timeline" aria-label="Participant timelines" hidden>
+    <div class="track-head" aria-hidden="true">
+      <span>Participant / channel</span><span>Forecast horizons (ms)</span><span>SPEAK score</span><span>BACKCHANNEL score</span><span>Uncertainty (bits)</span>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <div class="axis" id="axis" aria-label="Shared timeline axis">
+      <div class="axis-ticks"><span id="axisStart">−15 s</span><span id="axisOne">−10 s</span><span id="axisTwo">−5 s</span><strong id="axisNow">Now</strong></div>
+    </div>
+    <p class="small">Hatched area: before the session started.</p>
+  </section>
+
+  <details class="research" id="research">
+    <summary>Research details</summary>
+    <div class="research-body">
+      <section id="participantDetails" hidden aria-labelledby="detailParticipants">
+        <h2 id="detailParticipants">Participant probabilities</h2>
+        <table role="table">
+          <thead><tr><th scope="col">Participant</th><th scope="col">SPEAK score (threshold 0.30)</th><th scope="col">BACKCHANNEL score (threshold 0.15)</th><th scope="col">0–200 ms</th><th scope="col">200–600 ms</th><th scope="col">600–1200 ms</th><th scope="col">1200–2000 ms</th><th scope="col">Uncertainty</th><th scope="col">Observed</th><th scope="col">Policy state</th></tr></thead>
+          <tbody id="probabilities" role="rowgroup"></tbody>
+        </table>
+      </section>
+      <div class="notes-grid">
+        <section aria-labelledby="methodHeading">
+          <h2 id="methodHeading">How it works</h2>
+          <ol class="method-flow" aria-label="Processing and decision steps">
+            <li><strong>Audio and observed speech.</strong> The frontend processes aligned participant channels in 100 ms steps and estimates who is speaking.</li>
+            <li><strong>Future activity.</strong> The causal predictor uses audio available so far to estimate activity in four intervals up to 2 s ahead, with uncertainty.</li>
+            <li><strong>Policy scores and candidates.</strong> The gradient-boosted policy uses causal features. The scores and the frozen thresholds determine the current candidate on each lane.</li>
+            <li><strong>Firing rules.</strong> Observed speech and time since the participant's previous selection determine whether a candidate fires.</li>
+          </ol>
+          <h3 id="readingHeading" tabindex="-1">Reading the display</h3>
+          <dl class="reading">
+            <dt>Forecast</dt><dd>The predicted chance that each participant will be speaking in four intervals over the next 2 s (0–200, 200–600, 600–1200 and 1200–2000 ms). Each column is the forecast made at that moment; darker means likelier.</dd>
+            <dt>Speech</dt><dd>Who is talking now, detected from the audio, in each participant's colour.</dd>
+            <dt>Uncertainty</dt><dd>How unsure the forecast is, in bits: 0 means confident, 1 means maximally unsure.</dd>
+            <dt>● BACKCHANNEL</dt><dd>A moment where a brief acknowledgement, such as "mm-hm" or "yeah", would fit.</dd>
+            <dt>▲ SPEAK</dt><dd>A moment where taking the turn would fit.</dd>
+            <dt>Candidate</dt><dd>A score above its threshold that did not become an action. Actions never fire for a participant who is speaking; candidates during speech appear only in the table below.</dd>
+            <dt>Recently speaking</dt><dd>Added to a SPEAK action when that participant was detected speaking in the previous 0.5 s. The policy acts on current silence and does not track who holds the floor, so a brief pause within a turn can produce a SPEAK selection for the current speaker. The 1.5 s spacing between a participant's actions does not prevent repeated actions within a longer turn.</dd>
+            <dt>Now line</dt><dd>The right edge of every timeline is the current playback position: each 100 ms step is drawn when its audio is played, so the display and the sound stay within about 15 ms. Headphone latency, especially Bluetooth, is not always reported to the browser, so sound may trail the display slightly.</dd>
+            <dt>Marker just before speech</dt><dd>Speech detection confirms a new utterance about one 100 ms step after it starts. A SPEAK marker placed just before a participant's speech bar therefore usually fired as that participant began to talk: the predictor registered the onset before the speech detector did.</dd>
+            <dt>WAIT</dt><dd>Keep listening; no action.</dd>
+            <dt>Markers</dt><dd>Show when the policy would act. The demonstration does not speak, and it does not judge whether an action was right.</dd>
+          </dl>
+          <p id="thresholds">The frozen thresholds are 0.30 for SPEAK and 0.15 for BACKCHANNEL. A score must exceed its threshold for the configured persistence of one step. A candidate fires only while that participant is silent and at least 1.5 s after their previous selection.</p>
+          <p>The display summary is a rule-based reading aid, not a model output: a speaking participant is described as likely to continue when the 0–200 ms forecast is at least 0.5; rising activity is reported when the 200–600 ms forecast is at least 0.25 and at least 0.15 above its average 1.0–1.5 s earlier.</p>
+          <p>Uncertainty is in bits. Bands use the unrounded value. Below 0.35 is low, 0.35 to below 0.75 is medium, and 0.75 or above is high. The observed speech bar shows activity detected in the audio already received.</p>
+          <p>Open Replay windows start from empty state, so early forecasts can differ from a continuous replay. Live runs for up to 120 s. Replay and Live + Replay can run for up to 300 s within a selected recording.</p>
+        </section>
+        <section id="timingDetails" hidden aria-labelledby="timingHeading">
+          <h2 id="timingHeading">Server timing</h2>
+          <p id="timingStats"></p>
+          <p id="transport"></p>
+          <canvas id="latCv" class="lat-chart" role="img" aria-label="Recent server processing compared with the 100 ms deadline"></canvas>
+          <p>Measured on the server, from the scheduled 100 ms step (or its last live audio packet) to the decision. Network, browser and audio-device delays are not included.</p>
+        </section>
+      </div>
+      <section id="sumCard" hidden><h2>Run summary</h2><p id="sum"></p></section>
+    </div>
+  </details>
+  <details class="research" id="credits">
+    <summary>Data, privacy and attribution</summary>
+    <div class="research-body credits">
+      <p>Recordings are sourced from the <a href="https://groups.inf.ed.ac.uk/ami/corpus/" rel="noopener">AMI Meeting Corpus</a> (Carletta et al., 2005; <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) and <a href="https://www.openslr.org/119/" rel="noopener">AliMeeting / M2MeT</a> (Yu et al., 2022; <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>). Playback uses the original participant audio channels, extracted from the selected recording window. AliMeeting material, including mixed playback, is shared under CC BY-SA 4.0.</p>
+      <p>Microphone audio is processed in memory during the session and is not retained.</p>
+      <details class="credits-more">
+        <summary>Attribution details</summary>
+        <ul>
+          <li><strong>Quick-start excerpts:</strong> AMI ES2003a, 980–1050 s, headset channels 0–3 (MEE011, MEE009, MEE012, MEE010); AliMeeting R8001_M8004, 760–830 s, near-field channels SPK8013–SPK8016. Each includes 10 s of lead-in.</li>
+          <li><strong>Audio preparation:</strong> Individual source channels are extracted using identical time offsets to preserve alignment, without resampling, filtering or gain adjustment. Recordings are stored losslessly (FLAC) and served as WAV. Combined playback averages stereo inputs, mixes channels and applies level limiting.</li>
+          <li><strong>Participant identifiers:</strong> Original corpus pseudonymous IDs are retained. No endorsement by the corpus creators is implied.</li>
+          <li><strong>Hosting:</strong> The demonstration is hosted on Hugging Face Spaces, which handles connection data under its <a href="https://huggingface.co/privacy" rel="noopener">privacy policy</a>.</li>
+          <li><strong>Contact:</strong> For questions or recording-related enquiries, contact the authors listed in the paper.</li>
+        </ul>
+      </details>
+    </div>
+  </details>
+</main>
+<footer class="wrap">Recordings from the AMI Meeting Corpus (CC BY 4.0) and AliMeeting (CC BY-SA 4.0).</footer>
+<script type="module">
+"use strict";
+import { AudioSession } from "./capture.js";
+const $=id=>document.getElementById(id);
+const modeButtons=[...document.querySelectorAll("[data-mode]")];
+const quickButtons=[...document.querySelectorAll("[data-quick]")];
+const modes={replay:"Replay",mixed:"Live + Replay",mic:"Live"};
+const actions=["WAIT","● BACKCHANNEL","▲ SPEAK"];
+const horizons=["0–200 ms","200–600 ms","600–1200 ms","1200–2000 ms"];
+const columns=["SPEAK score","BACKCHANNEL score",...horizons,"Uncertainty","Observed","Policy state"];
+const css=(name)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt=(value,d=1)=>Number.isFinite(value)?value.toFixed(d):"–";
+let meta=null, steps=[], lanes=[], dirty=false, state="idle";
+let current=null, catalog, finished=false;
+
+function text(id,value){
+  const node=$(id);
+  if(node.textContent!==value)node.textContent=value;
+}
+function setMessage(message=""){
+  $("alert").hidden=!message;
+  text("err",message);
+}
+function setState(s,label){
+  const wasInSetup=$("setup").contains(document.activeElement)||document.activeElement===$("go");
+  const wasOnStop=document.activeElement===$("halt")||document.activeElement===$("withdraw");
+  state=s;
+  const running=state==="running";
+  const showing=!$("timeline").hidden;
+  document.body.classList.toggle("streaming",running||showing);
+  $("setup").hidden=showing;
+  $("go").hidden=!!current;
+  $("halt").hidden=!current;
+  $("changeSource").hidden=!(running||showing);
+  $("sessionProgress").hidden=!(running||showing);
+  $("withdraw").hidden=!(running&&current?.mode!=="replay");
+  text("stTxt",label);
+  const session=current;
+  const source=meta?.source||(session?.mode==="mic"?"Browser microphone":selected()?.label);
+  const recording=session?.mode==="mic"?null:selected();
+  const segment=recording&&recording.window!=="excerpt"?recording.group+" "+recording.window:null;
+  text("sessionSource",session?[modes[session.mode],source,segment,meta?meta.K+" lanes":null].filter(Boolean).join(" · "):"");
+  syncControls();
+  if((running||state==="starting")&&wasInSetup)$("halt").focus();
+  if(!current&&wasOnStop)($("go").disabled?$("con"):$("go")).focus();
+}
+function selected(){
+  return catalog?.clips.find(item=>item.id===$("segment").value);
+}
+function speakers(){
+  $("speaker").replaceChildren(...(selected()?.names||[]).map((name,index)=>new Option(name,index)));
+}
+function fitDuration(reset=false){
+  const clip=selected();
+  const start=Math.round($("start").valueAsNumber*10);
+  if(!clip||!Number.isFinite(start))return;
+  const max=Math.max(0,Math.min(3000,clip.ticks-start))/10;
+  $("duration").max=max;
+  if(reset)$("duration").value=Math.min(max,clip.window==="excerpt"?max:90);
+  else if($("duration").valueAsNumber>max)$("duration").value=max;
+  const role=clip.group.endsWith("TRAIN")?"training data":clip.group.endsWith("DEV")||clip.window==="excerpt"?"development data"
+    :clip.group.endsWith("Held-out")?"held-out, not used to fit or select the models":"";
+  const position=clip.window==="excerpt"?""
+    :[clip.window==="complete"?"complete meeting":clip.window+" window",clip.ticks/10+" s","starts at "+(clip.source_start_tick+start)/10+" s"].join(" · ");
+  text("recordingNote",[clip.window==="excerpt"?clip.label.split(":")[1]?.trim()||clip.label:clip.group,position,role].filter(Boolean).join(" · "));
+}
+function chooseSegment(){
+  const clip=selected();
+  if(!clip)return;
+  $("start").value=0;
+  $("start").max=(clip.ticks-1)/10;
+  speakers();
+  fitDuration(true);
+  syncControls();
+}
+function chooseMeeting(){
+  const options=catalog.clips.filter(item=>item.meeting_id===$("meeting").value);
+  $("segment").replaceChildren(...options.map(item=>new Option(item.window,item.id)));
+  chooseSegment();
+}
+async function devices(){
+  const previous=$("device").value;
+  const inputs=await navigator.mediaDevices?.enumerateDevices().catch(()=>[])||[];
+  $("device").replaceChildren(new Option("Default microphone",""),...inputs
+    .filter(device=>device.kind==="audioinput"&&device.deviceId&&device.deviceId!=="default")
+    .map((device,i)=>new Option(device.label||"Microphone "+(i+1),device.deviceId)));
+  if([...$("device").options].some(o=>o.value===previous))$("device").value=previous;
+  const listed=$("device").options.length-1;
+  text("deviceHint",listed?listed+(listed===1?" microphone found":" microphones found"):"Tick the consent box to list your microphones.");
+}
+let unlocking=null;
+async function unlockDevices(){
+  // Browsers hide device names until microphone permission is granted. Ask once, release at once.
+  if(unlocking||!navigator.mediaDevices?.getUserMedia)return;
+  const known=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).some(d=>d.kind==="audioinput"&&d.label);
+  if(known){devices();return}
+  // List the devices while the permission stream is still open: some browsers hide names again once it stops.
+  unlocking=navigator.mediaDevices.getUserMedia({audio:true,video:false})
+    .then(async stream=>{try{await devices()}finally{stream.getTracks().forEach(t=>t.stop())}})
+    .catch(error=>text("deviceHint",
+      error?.name==="NotAllowedError"||error?.name==="SecurityError"?"Microphone access is blocked for this site. Allow it in the browser's site settings (padlock icon), then tick the box again."
+      :error?.name==="NotFoundError"?"The browser cannot see any microphone. Check that one is connected and enabled as an input in your system sound settings."
+      :error?.name==="NotReadableError"?"The microphone is in use by another application or blocked by the operating system."
+      :"The microphone could not be opened ("+(error?.name||"unknown error")+")."))
+    .finally(()=>{unlocking=null});
+}
+async function init(){
+  const reply=await fetch("/api/catalog");
+  if(!reply.ok)throw new Error("Catalogue unavailable");
+  catalog=await reply.json();
+  const groups=new Map(),used=new Set();
+  for(const item of catalog.clips){
+    if(used.has(item.meeting_id))continue;
+    used.add(item.meeting_id);
+    if(!groups.has(item.group)){
+      const group=document.createElement("optgroup");
+      group.label=item.group;
+      groups.set(item.group,group);
+    }
+    groups.get(item.group).append(new Option(item.label,item.meeting_id));
+  }
+  $("meeting").replaceChildren(...groups.values());
+  $("meeting").value="english";
+  const library=catalog.clips.filter(item=>item.window!=="excerpt");
+  if(library.length){
+    const total=new Set(library.map(item=>item.meeting_id)).size;
+    const full=library.filter(item=>item.window==="complete").length;
+    text("librarySummary","Browse "+library.length.toLocaleString("en")+" recordings from "+total+" meetings");
+  }
+  chooseMeeting();
+  await devices();
+  navigator.mediaDevices?.addEventListener("devicechange",devices);
+  setState("idle","ready");
+}
+let nowMax=0;
+function resetDisplay(){
+  meta=null;steps=[];lanes=[];
+  nowMax=0;$("now").style.minHeight="";$("lanes").style.minHeight="";
+  $("lanes").replaceChildren();
+  $("probabilities").replaceChildren();
+  for(const id of ["now","timeline","participantDetails","timingDetails","sumCard","timeShown"])$(id).hidden=true;
+  
+  for(const id of ["summaryAnnounce","timingStats","transport","sum","nowSpeech","nowForecast",
+                   "nowPolicy","nowCandidate","nowRecent","processing","deadline","misses","elapsed"])text(id,"");
+}
+const plain={"Connection inactive":"Connection lost. Press Start to reconnect.","Audio buffer full. Start a new session.":"Your connection stalled and Live audio could not keep up. Live needs a steady connection; press Start to try again or use Replay.","Audio arrived faster than the session permits":"Your connection stalled and audio arrived in a burst. Press Start to try again or use Replay.","Audio is more than one second behind":"Your connection stalled for more than a second. Press Start to try again or use Replay."};
+function end(session,status,error="",summary=null){
+  if(current!==session)return;
+  text("loadProgress","");
+  error=plain[error]||error;
+  current=null;
+  clearInterval(session.ping);
+  clearTimeout(session.startTimeout);
+  session.socket?.close();
+  session.audio?.close().catch(()=>{});
+  session.pending.length=0;
+  if(session.mode!=="replay"){
+    $("con").checked=false;
+    resetDisplay();
+  }else if(steps.length){
+    dirty=true;
+  }else{
+    resetDisplay();
+  }
+  setMessage(error);
+  if(summary?.steps)showSummary(summary);
+  setState(status,status);
+}
+function liveKind(){return $("kind").value!=="replay"}
+function syncControls(){
+  const mode=$("kind").value,live=mode!=="replay",enabled=!!catalog&&!current;
+  for(const id of ["kind","meeting","segment","start","duration","speaker","device","aud"])$(id).disabled=!enabled;
+  for(const button of modeButtons){
+    button.disabled=!enabled;
+    button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+  }
+  for(const button of quickButtons){
+    button.disabled=!enabled||!catalog?.clips.some(c=>c.meeting_id===button.dataset.quick);
+    button.setAttribute("aria-pressed",String(button.dataset.quick===$("meeting").value));
+  }
+  $("quickFive").hidden=!!catalog&&!catalog.clips.some(c=>c.meeting_id==="ami:EN2001a");
+  $("conLab").hidden=!live;
+  $("phones").hidden=mode!=="mixed";
+  $("micLab").hidden=!live;
+  $("recordingSetup").hidden=mode==="mic";
+  $("speakerLab").hidden=mode!=="mixed";
+  $("segmentLab").hidden=$("segment").options.length<2;
+  $("go").disabled=!enabled||(live&&!$("con").checked);
+  $("goHint").hidden=!(enabled&&live&&!$("con").checked);
+}
+$("kind").onchange=()=>{
+  resetDisplay();
+  setMessage();
+  syncControls();
+};
+for(const button of modeButtons){
+  button.onclick=()=>{
+    $("kind").value=button.dataset.mode;
+    $("kind").dispatchEvent(new Event("change"));
+  };
+}
+for(const button of quickButtons){
+  button.onclick=()=>{
+    $("meeting").value=button.dataset.quick;
+    chooseMeeting();
+    if(button===$("quickFive")){
+      $("segment").value="ami:EN2001a:middle";
+      chooseSegment();
+      if(!liveKind())start();else $("library").open=true;
+    }else if(!liveKind()){
+      start();
+    }
+  };
+}
+$("meeting").onchange=chooseMeeting;
+$("segment").onchange=chooseSegment;
+$("start").onchange=()=>fitDuration();
+$("con").onchange=()=>{
+  if(!$("con").checked&&current)stop();
+  if($("con").checked&&!current)unlockDevices();
+  syncControls();
+};
+$("withdraw").onclick=()=>{
+  $("con").checked=false;
+  $("con").onchange();
+};
+$("retry").onclick=()=>{
+  if(!catalog){
+    location.reload();
+    return;
+  }
+  if(liveKind()&&!$("con").checked){
+    $("con").focus();
+    return;
+  }
+  start();
+};
+function stop(){
+  const s=current;
+  if(!s)return;
+  if(s.key&&s.socket.readyState===WebSocket.OPEN)s.socket.send(JSON.stringify({type:"stop",key:s.key}));
+  end(s,"stopped");
+}
+$("changeSource").onclick=()=>{
+  stop();
+  resetDisplay();
+  $("setup").hidden=false;$("changeSource").hidden=true;
+  if(!liveKind())$("library").open=true;
+  $("setupHeading").focus();
+};
+async function start(){
+  if(current||!catalog||(liveKind()&&!$("con").checked))return;
+  const mode=$("kind").value, clip=selected()?.id, speaker=Number($("speaker").value||0);
+  const start=Math.round($("start").valueAsNumber*10), ticks=Math.round($("duration").valueAsNumber*10);
+  if(mode!=="mic"&&(!$("start").checkValidity()||!$("duration").checkValidity()||!Number.isFinite(start)||!Number.isFinite(ticks))){
+    const c=selected(),total=c?c.ticks/10:0;
+    $("library").open=true;
+    const bad=(!$("start").checkValidity()||!Number.isFinite(start))?"start":"duration";
+    setMessage(bad==="start"?"Start must be between 0 and "+fmt(Math.max(0,total-.1))+" s, in steps of 0.1 s.":"Length must be between 0.1 s and "+$("duration").max+" s, in steps of 0.1 s.");
+    $(bad).focus();
+    return;
+  }
+  const libraryWindow=mode!=="mic"&&clip.includes(":");
+  const session={mode,speaker,pending:[],key:null,pingId:0};
+  current=session;finished=false;resetDisplay();setMessage();
+  $("introInstruction").hidden=true;
+  for(const id of ["now","timeline"])$(id).hidden=false;
+  const laneCount=mode==="replay"?(selected()?.names.length||2):2;
+  $("lanes").style.minHeight=laneCount*(matchMedia("(max-width:650px)").matches?150:86)+"px";
+  text("nowSpeech","Preparing the session…");
+  setState("starting",mode==="replay"?"loading replay":"waiting for microphone");
+  const fail=message=>end(session,"error",message);
+  session.startTimeout=setTimeout(()=>fail("Audio setup timed out. Start again when ready."),libraryWindow?120000:30000);
+  try {
+    const audioUrl=$("aud").checked&&mode!=="mic"
+      ?`/audio/${encodeURIComponent(clip)}/${mode==="mixed"?speaker:"mix"}.wav?start=${start}&ticks=${ticks}`:null;
+    if(mode!=="replay"||audioUrl)session.audio=new AudioSession();
+    if(catalog.preflight){
+      const probe=await fetch("/api/availability").then(r=>r.ok?r.json():null).catch(()=>null);
+      if(current!==session)return;
+      if(probe?.busy){end(session,"busy","One demo is already running. Try Start again shortly.");return}
+    }
+    if(session.audio){
+      const progress=(received,total)=>{if(current===session)text("loadProgress",(received/1e6).toFixed(1)+(total?" of "+(total/1e6).toFixed(1):"")+" MB")};
+      await session.audio.prepare({mic:mode!=="replay",deviceId:$("device").value,audioUrl,onFailure:fail,onProgress:progress});
+      text("loadProgress","");
+      if(mode!=="replay")devices();
+    }
+    if(current!==session)return;
+    if(location.protocol!=="https:"&&!["127.0.0.1","localhost"].includes(location.hostname)){
+      fail("Open the hosted demo over HTTPS");return;
+    }
+    const spec={type:"start",mode,clip,speaker,start,ticks,consent:$("con").checked};
+    const protocols=[];
+    if(catalog.preflight){
+      const reply=await fetch("/api/session",{method:"POST",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(spec)});
+      if(current!==session)return;
+      if(reply.status===409){end(session,"busy",(await reply.json()).error);return}
+      if(reply.status===429){
+        end(session,"busy",`Too many attempts. Try again in ${reply.headers.get("Retry-After")} seconds.`);return;
+      }
+      if(!reply.ok){fail("The server declined this session. Check the recording or microphone settings.");return}
+      const {ticket}=await reply.json();
+      if(current!==session)return;
+      protocols.push(ticket);
+    }
+    const ws=new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}/ws`,protocols);
+    session.socket=ws;
+    clearTimeout(session.startTimeout);
+    session.startTimeout=setTimeout(()=>fail("The server did not accept the session in time"),libraryWindow?120000:10000);
+    ws.onmessage=({data})=>{
+      if(current!==session)return;
+      const m=JSON.parse(data);
+      if(m.type==="hello"){
+        session.key=m.key;
+        if(!catalog.preflight)ws.send(JSON.stringify({...spec,key:m.key}));
+      }else if(m.type==="pong"&&m.id===session.pingId){
+        session.rtt=performance.now()-session.pingSent;
+      }else if(m.type==="step"){
+                session.pending.push({...m,received:performance.now()});
+      }else if(m.state==="running"){
+        clearTimeout(session.startTimeout);
+        newMeta(m.meta);setState("running","running");
+        if(mode==="replay")session.audio?.startPlayback();
+        else session.audio.startCapture(ws,m.meta.ticks,fail);
+        session.ping=setInterval(()=>{
+          if(ws.readyState===WebSocket.OPEN){
+            session.pingSent=performance.now();
+            ws.send(JSON.stringify({type:"ping",key:session.key,id:++session.pingId}));
+          }
+        },3000);
+      }else if(m.state==="finished"){
+        finished=true;session.summary=m.summary;
+      }else if(m.state){
+        end(session,m.state,m.error,m.summary);
+      }
+    };
+    ws.onerror=()=>fail("Connection failed. Start again to reconnect.");
+    ws.onclose=()=>{if(!finished)fail("Connection closed. Start again to reconnect.")};
+  }catch(error){
+    if(error.status===409){
+      end(session,"busy","Recording playback is busy. Try again shortly.");
+    }else if(error.status===429){
+      end(session,"busy",`Playback limit reached. Try again in ${error.retryAfter||"a few"} seconds.`);
+    }else{
+      fail(error.name==="NotAllowedError"?"Microphone permission denied or blocked. Allow microphone access in your browser or use Replay."
+      :error.name==="NotFoundError"?"No microphone is available":"Audio setup failed. Check the device and try again.");
+    }
+  }
+}
+$("go").onclick=start;$("halt").onclick=stop;window.addEventListener("pagehide",stop);
+function showSummary(s){
+  $("sumCard").hidden=false;
+  text("sum",s.steps+" steps, "+s.fires+" actions. Server processing median / p95 / p99 / max "+
+    ["median","p95","p99","max"].map(k=>fmt(s.decision[k])).join(" / ")+" ms. Deadline misses "+s.misses+
+    ". Audio queue peak "+s.queue_high_water+" packets. Delayed / rejected "+s.delayed_packets+" / "+s.rejected_packets+".");
+}
+function node(tag,className,parent){
+  const el=document.createElement(tag);
+  if(className)el.className=className;
+  parent.append(el);
+  return el;
+}
+function newMeta(mt){
+  meta=mt;
+  steps=[];
+  setMessage();
+  lanes=meta.names.map((name,i)=>{
+    const row=node("section","lane",$("lanes"));
+    row.style.setProperty("--lane","var(--p"+(i%5)+")");
+    const head=node("div","lane-head",row);
+    node("h3","lane-title",head).textContent=name;
+    const channel="Channel "+(i+1)+(meta.live[i]?" · live microphone":
+      meta.kind==="mixed"?" · replay, recorded channel "+(current.speaker+1):
+      meta.kind==="mic"?" · silent companion":" · recording");
+    node("span","lane-channel",head).textContent=channel;
+    const observed=node("span","",head);
+    const action=node("span","lane-action",head);
+    let level,meter;
+    if(meta.live[i]){
+      const block=node("div","lane-level",head);
+      meter=node("meter","",block);
+      meter.min=-60;meter.max=0;meter.value=-60;
+      meter.setAttribute("aria-label","Microphone level in decibels relative to full scale");
+      level=node("span","",block);
+    }
+    const plotArea=node("div","plot",row);
+    const labels=node("div","plot-labels",plotArea);
+    labels.setAttribute("aria-hidden","true");
+    ["0–200","200–600","600–1200","1200–2000","Speech","Uncertainty","Action"].forEach((label,j)=>{
+      const line=node("span","",labels);
+      line.textContent=label;
+      line.style.top=[0,11,22,33,44,55,66][j]+"px";
+    });
+    const canvas=node("canvas","",plotArea);
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",name+", "+channel+", timeline");
+    const numbers=["SPEAK score","BACKCHANNEL score","Uncertainty (bits)"].map(label=>{
+      const cell=node("div","lane-number",row);
+      node("small","number-label",cell).textContent=label;
+      const value=node("span","",cell);
+      return {value,label,cell};
+    });
+    const band=node("small","uncertainty-band",numbers[2].cell);
+    const tableRow=node("tr","",$("probabilities"));
+    tableRow.setAttribute("role","row");
+    const tTitle=node("th","",tableRow);
+    tTitle.scope="row";
+    tTitle.textContent=name;
+    const cells=columns.map(label=>{
+      const cell=node("td","",tableRow);
+      cell.setAttribute("role","cell");
+      cell.dataset.label=label;
+      return cell;
+    });
+    return {name,channel,observed,action,numbers,band,level,meter,canvas,cells,row};
+  });
+  text("thresholds","Frozen thresholds: SPEAK above "+fmt(meta.speak,2)+", BACKCHANNEL above "+fmt(meta.bc,2)+
+    ". Persistence is one 100 ms step. A candidate fires only while that participant is silent and at least "+
+    fmt(meta.refractory/10)+" s after their previous selection.");
+  $("timeShown").hidden=false;
+  $("progress").max=meta.ticks/10;
+  $("progress").value=0;
+  text("elapsed",clock(0)+" / "+clock(meta.ticks/10));
+  text("recentWindow","Last "+fmt(meta.refractory/10)+" s");
+  dirty=true;
+}
+function nameList(names){
+  if(names.length<2)return names[0]||"";
+  return names.slice(0,-1).join(", ")+" and "+names.at(-1);
+}
+function uncertaintyLabel(value){
+  return value<.35?"Low":value<.75?"Medium":"High";
+}
+function laneState(step,i){
+  const fired=step.fired[i]?step.action[i]:0;
+  const candidate=!step.fired[i]?step.raw[i]:0;
+  let recent=null;
+  for(let j=steps.length-2;j>=0&&step.k-steps[j].k<=meta.refractory;j--){
+    if(steps[j].fired[i]&&steps[j].action[i]){
+      recent=steps[j];
+      break;
+    }
+  }
+  const age=recent?step.k-recent.k:null;
+  const speaking=step.voiced[i];
+  const blocked=[];
+  if(candidate&&speaking)blocked.push("speaking");
+  if(candidate&&age!==null&&age<meta.refractory)blocked.push("refractory period");
+  // Annotation only: a SPEAK that fires within 0.5 s after this participant's own detected speech.
+  let recentlySpeaking=false;
+  if(fired===2)for(let j=steps.length-2;j>=0&&step.k-steps[j].k<=5;j--)if(steps[j].k<step.k&&steps[j].voiced[i]){recentlySpeaking=true;break}
+  return {fired,candidate,speaking,age,recentlySpeaking,recent:recent?.action[i]||0,blocked,
+          uncertainty:uncertaintyLabel(step.unc[i])};
+}
+function setNode(node,value){
+  if(node.textContent!==value)node.textContent=value;
+}
+function putLane(row,step,i,lane){
+  const spoken=lane.speaking?"Speaking":"Silent";
+  row.observed.className=lane.speaking?"lane-speaking":"";
+  row.row.classList.toggle("is-speaking",lane.speaking);
+  setNode(row.observed,spoken);
+  const action=lane.fired||lane.candidate;
+  const label=lane.fired?actions[action]+" · fired"+(lane.recentlySpeaking?" · recently speaking":""):lane.candidate?actions[action]+" · candidate, did not fire":"WAIT";
+  // A participant who is speaking is never eligible to fire; their above-threshold scores stay in the table only.
+  const shown=lane.fired||(lane.speaking?0:lane.candidate);
+  setNode(row.action,shown?label:"WAIT");
+  row.action.className="lane-action "+(!lane.fired&&shown?"candidate":shown===1?"symbol-bc":shown===2?"symbol-sp":"");
+  row.action.hidden=!shown;
+  const speak=fmt(step.probs[i][2],2),bc=fmt(step.probs[i][1],2),unc=fmt(step.unc[i],2);
+  [speak,bc,unc].forEach((value,j)=>{
+    const number=row.numbers[j];
+    setNode(number.value,value);
+    const label=number.label+" "+value;
+    if(number.cell.getAttribute("aria-label")!==label)number.cell.setAttribute("aria-label",label);
+  });
+  setNode(row.band,lane.uncertainty);
+  if(row.level){
+    const value=step.lvl[i];
+    row.meter.value=Math.max(-60,Math.min(0,value));
+    const recent=steps.slice(-20);
+    setNode(row.level,recent.length>=15&&recent.every(x=>x.lvl[i]<-85)?"No microphone signal":fmt(value,0)+" dBFS");
+  }
+  const alt=[row.name,row.channel,spoken,label,
+    lane.recent?"Recent selected action "+actions[lane.recent]:"No earlier selection in the recent window",
+    lane.uncertainty+" uncertainty"].join(", ");
+  if(row.canvas.getAttribute("aria-label")!==alt)row.canvas.setAttribute("aria-label",alt);
+  [speak,bc,...step.p[i].map(p=>fmt(p,2)),unc+" bits",spoken,
+   label+(lane.blocked.length?" · "+lane.blocked.join(" and "):"")]
+    .forEach((value,j)=>setNode(row.cells[j],value));
+}
+function plot(canvas){
+  const dpr=window.devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;
+  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  }
+  const g=canvas.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  return {g,W,H};
+}
+function drawLane(canvas,index,palette){
+  const {g,W}=plot(canvas);
+  const win=Number($("win").value)*10,n=steps.length,first=Math.max(0,n-win);
+  const width=W/win,x=k=>(k-(n-win))*width;
+  g.fillStyle=palette.wash;
+  for(let horizon=0;horizon<4;horizon++)g.fillRect(0,horizon*11+1,W,9);
+  g.fillRect(0,45,W,7);
+  if(x(first)>0){
+    g.save();
+    g.beginPath();g.rect(0,0,x(first),77);g.clip();
+    g.strokeStyle=palette.absence;
+    g.lineWidth=1;
+    g.beginPath();
+    for(let at=-77;at<x(first);at+=6){g.moveTo(at,77);g.lineTo(at+77,0)}
+    g.stroke();
+    g.restore();
+  }
+  for(let j=first;j<n;j++){
+    for(let h=0;h<4;h++){
+      g.fillStyle="rgba("+palette.heat+","+Math.min(1,steps[j].p[index][h])+")";
+      g.fillRect(x(j),h*11+1,Math.ceil(width),9);
+    }
+    if(steps[j].voiced[index]){
+      g.fillStyle=css("--p"+(index%5));
+      g.fillRect(x(j),45,Math.ceil(width),7);
+    }
+  }
+  g.strokeStyle=palette.grid;
+  g.beginPath();g.moveTo(0,65);g.lineTo(W,65);g.moveTo(0,77);g.lineTo(W,77);g.stroke();
+  g.beginPath();
+  g.strokeStyle=palette.chart;
+  g.lineWidth=1.5;
+  for(let k=first;k<n;k++){
+    const y=64-Math.min(1,steps[k].unc[index])*10;
+    if(k===first)g.moveTo(x(k)+width/2,y);else g.lineTo(x(k)+width/2,y);
+  }
+  g.stroke();
+  for(let k=first;k<n;k++){
+    const event=steps[k];
+    if(!event.fired[index]||!event.action[index])continue;
+    const at=Math.max(5,Math.min(W-5,x(k)+width/2));
+    const speak=event.action[index]===2;
+    g.fillStyle=speak?palette.speak:palette.bc;
+    g.beginPath();
+    if(speak){
+      g.moveTo(at,67);g.lineTo(at+5,76);g.lineTo(at-5,76);g.closePath();
+    }else{
+      g.arc(at,72,4.4,0,Math.PI*2);
+    }
+    g.fill();
+  }
+  // "Now" playhead: the right edge is the audio playback position (steps are drawn only once audible).
+  g.strokeStyle=css("--ink");
+  g.lineWidth=2;g.beginPath();g.moveTo(W-1,0);g.lineTo(W-1,77);g.stroke();
+}
+function clock(seconds){
+  const [minutes,remainder]=[Math.floor(seconds/60),Math.floor(seconds)%60];
+  return String(minutes).padStart(2,"0")+":"+String(remainder).padStart(2,"0");
+}
+function updateSummary(step,states){
+  const speaking=lanes.filter((_,i)=>states[i].speaking).map(row=>row.name);
+  const speech=speaking.length?nameList(speaking)+(speaking.length===1?" is speaking":" are speaking (overlap)"):"Nobody is speaking";
+  const continued=[],pausing=[];
+  let rise=null;
+  lanes.forEach((row,i)=>{
+    if(states[i].speaking){
+      (step.p[i][0]>=.5?continued:pausing).push(row.name);
+      return;
+    }
+    const n=steps.length;
+    const prior=steps.slice(Math.max(0,n-15),Math.max(1,n-10));
+    const difference=step.p[i][1]-prior.reduce((total,event)=>total+event.p[i][1],0)/prior.length;
+    if(difference>=.15&&step.p[i][1]>=.25&&(!rise||difference>rise.difference)){
+      rise={name:row.name,difference,value:step.p[i][1]};
+    }
+  });
+  const forecast=[];
+  if(continued.length)forecast.push(nameList(continued)+(continued.length===1?" is":" are")+" likely to continue");
+  if(pausing.length)forecast.push(nameList(pausing)+" may pause");
+  if(rise)forecast.push(rise.name+" has rising activity ("+Math.round(rise.value*100)+"% at 200–600 ms)");
+  const fired=[],previous=[],candidates=[],announcedCandidates=[];
+  states.forEach((lane,i)=>{
+    const name=lanes[i].name;
+    if(lane.fired)fired.push(actions[lane.fired]+" in "+name+"’s lane"+(lane.recentlySpeaking?" (recently speaking)":""));
+    if(lane.recent)previous.push(actions[lane.recent].split(" ")[0]+" "+name+" "+fmt(lane.age/10)+" s ago");
+    if(lane.candidate&&!lane.speaking){
+      candidates.push(name+" "+actions[lane.candidate].split(" ")[0]);
+      announcedCandidates.push(name+" "+actions[lane.candidate]);
+    }
+  });
+  const policy=fired.length?fired.join(" · ")+" selected":"WAIT · no action selected";
+  text("nowSpeech",speech);
+  let top=null;
+  lanes.forEach((row,i)=>{if(!top||step.p[i][1]>top.v)top={name:row.name,v:step.p[i][1]}});
+  text("nowForecast",forecast.join(". ")||(top?"Highest 200–600 ms forecast: "+top.name+" "+Math.round(top.v*100)+"%":""));
+  text("nowPolicy",policy);
+  text("nowCandidate",candidates.length?"Candidates, did not fire: "+candidates.join(" · ")+" (reasons in the lane and Research details)":"");
+  text("nowRecent",previous.join(" · ")||"No recent selections");
+  text("processing",fmt(step.lat)+" ms");
+  text("deadline",step.miss?"✕ This step took over 100 ms":"✓ This step within 100 ms");
+  text("misses","Over 100 ms so far: "+step.misses);
+  $("nowTiming").classList.toggle("bad",step.miss||step.misses>0);
+  const h=$("now").offsetHeight;
+  if(h>nowMax){nowMax=h;$("now").style.minHeight=h+"px"}
+  const status=current?"":"Last rendered tick. ";
+  const now=performance.now();
+  if(!current||(fired.length&&now-(updateSummary.last||0)>2000)||(step.miss&&now-(updateSummary.last||0)>2000)||!updateSummary.last){
+    updateSummary.last=now;
+    text("summaryAnnounce",status+[policy,step.miss?"Step over 100 ms":""].filter(Boolean).join(". "));
+  }
+  $("now").setAttribute("aria-label",current?"Current session summary":"Last rendered tick");
+  text("speechTitle",current?"Speaking now":"Final tick speech");
+  text("policyTitle",current?"Policy action now":"Final tick policy");
+}
+function updateTiming(step,palette){
+  const recent=steps.slice(-600);
+  const sorted=recent.map(row=>row.lat).sort((a,b)=>a-b);
+  const percentile=p=>sorted[Math.min(sorted.length-1,Math.floor(p*sorted.length))];
+  text("timingStats","Last 60 s · median "+fmt(percentile(.5))+" ms · p95 "+fmt(percentile(.95))+
+    " ms · max "+fmt(sorted.at(-1))+" ms · "+step.misses+" cumulative deadline misses · "+
+    (step.k+1)+" steps / "+fmt(step.t)+" s");
+  if(!$("research").open)return;
+  const {g,W,H}=plot($("latCv"));
+  const ymax=Math.max(120,...recent.map(row=>row.lat))*1.05,y=v=>H-12-v/ymax*(H-22);
+  g.strokeStyle=palette.bad;
+  g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(0,y(100));g.lineTo(W,y(100));g.stroke();
+  g.setLineDash([]);
+  g.fillStyle=palette.bad;g.font="13px system-ui";
+  g.fillText("100 ms deadline",5,y(100)-4);
+  g.strokeStyle=palette.chart;g.lineWidth=1.5;g.beginPath();
+  recent.forEach((entry,i)=>{
+    const x=(i+600-recent.length)*W/600;
+    if(i)g.lineTo(x,y(entry.lat));else g.moveTo(x,y(entry.lat));
+  });
+  g.stroke();
+}
+function renderFrame(){
+  const step=steps.at(-1);
+  if(!meta||!step)return;
+  const palette=Object.fromEntries(["wash","heat","voice","grid","chart","bc","speak","bad","absence"]
+    .map(name=>[name,css("--"+name)]));
+  const states=lanes.map((_,i)=>laneState(step,i));
+  lanes.forEach((row,i)=>{
+    drawLane(row.canvas,i,palette);
+    putLane(row,step,i,states[i]);
+  });
+  $("introInstruction").hidden=true;
+  for(const id of ["now","timeline","participantDetails","timingDetails"])$(id).hidden=false;
+  $("setup").hidden=true;
+  const span=Number($("win").value);
+  text("axisStart","−"+span+" s");
+  text("axisOne","−"+span*2/3+" s");
+  text("axisTwo","−"+span/3+" s");
+  text("axisNow",current?(current.audio?.buffer?"Now (audio)":"Now"):"Last tick");
+  if(current){
+    $("progress").value=step.t;
+    text("elapsed",clock(step.t)+" / "+clock(meta.ticks/10));
+  }
+  updateSummary(step,states);
+  updateTiming(step,palette);
+}
+function frame(){
+  const s=current;
+  let rendered=null;
+  if(s){
+    while(s.pending.length){
+      const step=s.pending[0];
+      if(s.audio?.buffer&&s.audio.playbackTime()<step.t-.015&&
+         !(finished&&performance.now()-step.received>500))break;
+      rendered=s.pending.shift();steps.push(rendered);if(steps.length>700)steps.shift();dirty=true;
+    }
+  }
+  if(dirty&&meta&&steps.length){dirty=false;renderFrame()}
+  if(rendered&&s){
+    const capture=s.audio?.endpoints.get(rendered.sample_end);
+    const observable=capture?performance.now()-capture.sent+capture.captureAge:null;
+    const replayOffset=s.audio?.buffer?(s.audio.playbackTime()-rendered.t)*1000:null;
+    $("transport").textContent=`Server queue ${fmt(rendered.queue)} ms · frontend and predictor postprocessing ${fmt(rendered.frontend)} ms · FA network ${fmt(rendered.neural)} ms · GB policy ${fmt(rendered.ctrl)} ms · receipt to render ${fmt(performance.now()-rendered.received)} ms`
+      +(s.rtt===undefined?"":` · socket RTT ${fmt(s.rtt)} ms`)
+      +(observable==null?"":` · estimated capture-block end to render ${fmt(observable)} ms`)
+      +(replayOffset==null?"":` · replay clock minus shown tick ${fmt(replayOffset)} ms`);
+  }
+  if(s&&finished&&!s.pending.length)end(s,"finished","",s.summary);
+  requestAnimationFrame(frame);
+}
+try{$("research").open=localStorage.getItem("rtt-research-details")==="open"}catch{}
+$("research").addEventListener("toggle",()=>{
+  try{localStorage.setItem("rtt-research-details",$("research").open?"open":"closed")}catch{}
+  dirty=true;
+});
+$("creditsLink").onclick=()=>{$("credits").open=true};
+document.querySelector(".credits-jump").onclick=()=>{$("credits").open=true};
+$("legendHelp").onclick=()=>{$("research").open=true};
+$("researchLink").onclick=()=>{
+  $("research").open=true;
+};
+$("win").onchange=()=>{dirty=true};
+window.addEventListener("resize",()=>{dirty=true});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{dirty=true});
+syncControls();
+init().catch(()=>{setMessage("The demo is unavailable. Reload the page to try again.");setState("error","unavailable")});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
