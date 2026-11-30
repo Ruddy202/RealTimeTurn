@@ -10,6 +10,13 @@ Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ming Liu<sup>1<
 
 **[Try the browser demo](https://ruddy-realtimeturn.hf.space/)** · **[Run locally](#run-locally)** · **[Results](#results)** · **[Reproduce](docs/reproduce.md)** · **[Citation](#citation)**
 
+<a href="https://ruddy-realtimeturn.hf.space/"><img alt="Demo: Hugging Face Space" src="https://img.shields.io/badge/Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000"></a>
+<a href="docs/reproduce.md"><img alt="Reproduce: guide" src="https://img.shields.io/badge/Reproduce-guide-4B5563"></a>
+<a href="#run-locally"><img alt="Python 3.11 or 3.12" src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=fff"></a>
+<a href="LICENSE"><img alt="Code licence: Apache-2.0" src="https://img.shields.io/badge/Code-Apache--2.0-2563EB"></a>
+<a href="weights/README.md"><img alt="Weights licence: CC BY-SA 4.0" src="https://img.shields.io/badge/Weights-CC%20BY--SA%204.0-EF9421"></a>
+<a href="data/demo_clips/ATTRIBUTION.md"><img alt="Excerpts: CC BY 4.0 and CC BY-SA 4.0" src="https://img.shields.io/badge/Excerpts-CC%20BY%20%7C%20CC%20BY--SA-6B7280"></a>
+
 </div>
 
 RealTimeTurn processes participant audio in 100 ms steps. Its causal future-activity predictor (FA Predictor) estimates each participant’s speech activity and uncertainty over four horizons up to two seconds ahead. A policy selects WAIT, BACKCHANNEL or SPEAK for a silent artificial participant. The interface shows these decisions and produces no speech.

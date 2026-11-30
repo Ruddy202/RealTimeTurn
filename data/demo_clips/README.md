@@ -50,4 +50,4 @@ The time-aligned human transcripts of both full excerpt windows (70 s each) were
 - **AMI ES2003a, 980-1050 s:** the participants discuss, in the role of a product-design team, whether a remote control should use control-pad style keys and joystick-like navigation. No personal names, contact details, locations or personal statements appear.
 - **AliMeeting R8001_M8004, 760-830 s:** the participants discuss promotion channels for a product (offline stores, advertising, point-of-sale materials, a brand image). No personal names, contact details or personal statements appear.
 
-This was a review of the transcripts; it does not replace listening to the audio. The authors should listen to both excerpts before the repository is made public.
+In addition to this transcript review, the authors listened to both excerpts in full.
