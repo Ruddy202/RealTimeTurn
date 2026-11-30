@@ -55,13 +55,17 @@ export class Resampler {
     }
 }
 
-export function makePacket(sequence, samples) {
-    const packet = new ArrayBuffer(8 + PACKET_SAMPLES * 2);
+// Header, then PACKET_SAMPLES samples for each microphone in turn.
+export function makePacket(sequence, channels) {
+    const packet = new ArrayBuffer(8 + PACKET_SAMPLES * 2 * channels.length);
     const view = new DataView(packet);
     view.setUint32(0, sequence, true);
     view.setUint32(4, sequence * PACKET_SAMPLES, true);
-    for (let i = 0; i < samples.length; i++) {
-        view.setInt16(8 + 2 * i, Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768))), true);
-    }
+    channels.forEach((samples, c) => {
+        const base = 8 + c * PACKET_SAMPLES * 2;
+        for (let i = 0; i < samples.length; i++) {
+            view.setInt16(base + 2 * i, Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768))), true);
+        }
+    });
     return packet;
 }

@@ -61,6 +61,10 @@ button[aria-pressed=true] {background:var(--active);border-color:var(--focus)}
 .control-grid label {display:grid;gap:3px;min-width:0;font-size:.87rem}
 .control-grid .meeting {flex:1 1 260px}
 .control-grid input[type=number] {width:106px}
+#extraMics {display:contents}
+#extraMics[hidden] {display:none}
+.mic-row {display:flex;gap:6px;align-items:center}
+.extra-mic select {max-width:100%}
 .setup-note {margin-top:8px;font-size:.85rem;color:var(--muted)}
 .consent {margin-top:10px;padding:10px 12px;border-left:3px solid var(--warn);background:var(--surface)}
 .consent label,.check {display:flex;align-items:center;gap:8px}
@@ -113,6 +117,7 @@ button[aria-pressed=true] {background:var(--active);border-color:var(--focus)}
   scrollbar-width:thin;font-size:.82rem;line-height:1.12}
 .lane-title {font-size:.93rem;font-weight:690;overflow-wrap:anywhere;color:var(--lane,var(--ink))}
 .lane-channel,.lane-level {color:var(--muted)}
+.lane-channel {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lane-number {text-align:center;font-size:1.04rem;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lane-number small {display:block;font-size:.8rem;font-weight:500}
 .lane-number .number-label {display:none}
@@ -222,10 +227,10 @@ footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
         <strong>Replay</strong><span>A recorded meeting. No microphone needed.</span>
       </button>
       <button type="button" class="mode-button" data-mode="mixed" aria-pressed="false">
-        <strong>Live + Replay</strong><span>You plus one recorded speaker, who cannot hear you.</span>
+        <strong>Live + Replay</strong><span>Your microphones plus one recorded speaker, who cannot hear you.</span>
       </button>
       <button type="button" class="mode-button" data-mode="mic" aria-pressed="false">
-        <strong>Live</strong><span>Your microphone only, up to 120 s. One microphone = one participant.</span>
+        <strong>Live</strong><span>Up to four microphones, 120 s. Each microphone is one participant; selections need at least two people.</span>
       </button>
     </div>
     <select id="kind" hidden aria-label="Interaction mode"><option value="replay">Replay</option><option value="mixed">Live + Replay</option><option value="mic">Live</option></select>
@@ -251,7 +256,7 @@ footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
         <label class="check inline-check"><span><input id="aud" type="checkbox" checked> Play replay audio</span></label>
       </div>
     </div>
-    <div class="control-grid"><label id="micLab" hidden>Microphone<select id="device"><option value="">Default microphone</option></select><small id="deviceHint" aria-live="polite"></small></label></div>
+    <div class="control-grid"><label id="micLab" hidden><span id="micLabText">Microphone</span><select id="device"><option value="">Default microphone</option></select><small id="deviceHint" aria-live="polite"></small></label><div id="extraMics"></div><button type="button" id="addMic" hidden>Add microphone</button></div>
     <div id="conLab" class="consent" hidden>
       <label><input type="checkbox" id="con"> <span>Everyone audible agrees to stream their voice to the server for real-time processing.</span></label>
       <p id="liveNote">Audio is processed in memory and not stored.<span id="phones"> Use headphones.</span> <a href="#credits" class="credits-jump">Data and attribution</a></p>
@@ -454,13 +459,38 @@ function chooseMeeting(){
   $("segment").replaceChildren(...options.map(item=>new Option(item.window,item.id)));
   chooseSegment();
 }
+function micSelects(){return [$("device"),...document.querySelectorAll("#extraMics select")]}
+function micIds(){return micSelects().map(s=>s.value)}
+function micLabels(){return micSelects().map(s=>s.selectedOptions[0]?.textContent||"")}
+function addMic(){
+  const n=micSelects().length;
+  if(n>=4)return;
+  // Several microphones need explicit devices: "Default" could be the same microphone twice.
+  if(!$("device").value){const first=[...$("device").options].find(o=>o.value);if(first)$("device").value=first.value}
+  const row=node("label","extra-mic",$("extraMics"));
+  row.append("Microphone "+(n+1));
+  const line=node("span","mic-row",row);
+  const select=node("select","",line);
+  [...$("device").options].filter(o=>o.value).forEach(o=>select.append(new Option(o.textContent,o.value)));
+  const unused=[...select.options].find(o=>!micIds().includes(o.value));
+  if(unused)select.value=unused.value;
+  const remove=node("button","remove-mic",line);
+  remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove microphone "+(n+1));
+  remove.onclick=()=>{row.remove();relabelMics();syncControls()};
+  syncControls();select.focus();
+}
+function relabelMics(){
+  document.querySelectorAll("#extraMics .extra-mic").forEach((row,i)=>{row.firstChild.textContent="Microphone "+(i+2)});
+}
 async function devices(){
-  const previous=$("device").value;
+  const previous=micIds();
   const inputs=await navigator.mediaDevices?.enumerateDevices().catch(()=>[])||[];
-  $("device").replaceChildren(new Option("Default microphone",""),...inputs
-    .filter(device=>device.kind==="audioinput"&&device.deviceId&&device.deviceId!=="default")
-    .map((device,i)=>new Option(device.label||"Microphone "+(i+1),device.deviceId)));
-  if([...$("device").options].some(o=>o.value===previous))$("device").value=previous;
+  const found=inputs.filter(device=>device.kind==="audioinput"&&device.deviceId&&device.deviceId!=="default")
+    .map((device,i)=>[device.label||"Microphone "+(i+1),device.deviceId]);
+  micSelects().forEach((select,i)=>{
+    select.replaceChildren(...(i?[]:[new Option("Default microphone","")]),...found.map(([label,id])=>new Option(label,id)));
+    if([...select.options].some(o=>o.value===previous[i]))select.value=previous[i];
+  });
   const listed=$("device").options.length-1;
   text("deviceHint",listed?listed+(listed===1?" microphone found":" microphones found"):"Tick the consent box to list your microphones.");
 }
@@ -545,7 +575,8 @@ function end(session,status,error="",summary=null){
 function liveKind(){return $("kind").value!=="replay"}
 function syncControls(){
   const mode=$("kind").value,live=mode!=="replay",enabled=!!catalog&&!current;
-  for(const id of ["kind","meeting","segment","start","duration","speaker","device","aud"])$(id).disabled=!enabled;
+  for(const id of ["kind","meeting","segment","start","duration","speaker","device","aud","addMic"])$(id).disabled=!enabled;
+  document.querySelectorAll("#extraMics select,#extraMics button").forEach(el=>{el.disabled=!enabled});
   for(const button of modeButtons){
     button.disabled=!enabled;
     button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
@@ -558,6 +589,10 @@ function syncControls(){
   $("conLab").hidden=!live;
   $("phones").hidden=mode!=="mixed";
   $("micLab").hidden=!live;
+  $("extraMics").hidden=!live;
+  $("micLabText").textContent=micSelects().length>1?"Microphone 1":"Microphone";
+  // A second microphone can be added once permission has listed at least two devices.
+  $("addMic").hidden=!live||micSelects().length>=4||$("device").options.length<3;
   $("recordingSetup").hidden=mode==="mic";
   $("speakerLab").hidden=mode!=="mixed";
   $("segmentLab").hidden=$("segment").options.length<2;
@@ -636,12 +671,16 @@ async function start(){
     $(bad).focus();
     return;
   }
+  const ids=mode==="replay"?[""]:micIds();
+  if(ids.length>1&&(ids.includes("")||new Set(ids).size!==ids.length)){
+    setMessage("Choose a different microphone for each participant.");return;
+  }
   const libraryWindow=mode!=="mic"&&clip.includes(":");
-  const session={mode,speaker,pending:[],key:null,pingId:0};
+  const session={mode,speaker,pending:[],key:null,pingId:0,mics:ids.length,micLabels:ids.length>1?micLabels():null};
   current=session;finished=false;resetDisplay();setMessage();
   $("introInstruction").hidden=true;
   for(const id of ["now","timeline"])$(id).hidden=false;
-  const laneCount=mode==="replay"?(selected()?.names.length||2):2;
+  const laneCount=mode==="replay"?(selected()?.names.length||2):mode==="mixed"?ids.length+1:Math.max(2,ids.length);
   $("lanes").style.minHeight=laneCount*(matchMedia("(max-width:650px)").matches?150:86)+"px";
   text("nowSpeech","Preparing the session…");
   setState("starting",mode==="replay"?"loading replay":"waiting for microphone");
@@ -658,7 +697,7 @@ async function start(){
     }
     if(session.audio){
       const progress=(received,total)=>{if(current===session)text("loadProgress",(received/1e6).toFixed(1)+(total?" of "+(total/1e6).toFixed(1):"")+" MB")};
-      await session.audio.prepare({mic:mode!=="replay",deviceId:$("device").value,audioUrl,onFailure:fail,onProgress:progress});
+      await session.audio.prepare({mic:mode!=="replay",deviceIds:ids,audioUrl,onFailure:fail,onProgress:progress});
       text("loadProgress","");
       if(mode!=="replay")devices();
     }
@@ -666,7 +705,7 @@ async function start(){
     if(location.protocol!=="https:"&&!["127.0.0.1","localhost"].includes(location.hostname)){
       fail("Open the hosted demo over HTTPS");return;
     }
-    const spec={type:"start",mode,clip,speaker,start,ticks,consent:$("con").checked};
+    const spec={type:"start",mode,clip,speaker,start,ticks,consent:$("con").checked,...(mode==="replay"?{}:{mics:ids.length})};
     const protocols=[];
     if(catalog.preflight){
       const reply=await fetch("/api/session",{method:"POST",
@@ -725,7 +764,7 @@ async function start(){
     }
   }
 }
-$("go").onclick=start;$("halt").onclick=stop;window.addEventListener("pagehide",stop);
+$("addMic").onclick=addMic;$("go").onclick=start;$("halt").onclick=stop;window.addEventListener("pagehide",stop);
 function showSummary(s){
   $("sumCard").hidden=false;
   text("sum",s.steps+" steps, "+s.fires+" actions. Server processing median / p95 / p99 / max "+
@@ -747,10 +786,10 @@ function newMeta(mt){
     row.style.setProperty("--lane","var(--p"+(i%5)+")");
     const head=node("div","lane-head",row);
     node("h3","lane-title",head).textContent=name;
-    const channel="Channel "+(i+1)+(meta.live[i]?" · live microphone":
+    const channel="Channel "+(i+1)+(meta.live[i]?" · "+(current?.micLabels?.[i]||"live microphone"):
       meta.kind==="mixed"?" · replay, recorded channel "+(current.speaker+1):
       meta.kind==="mic"?" · silent companion":" · recording");
-    node("span","lane-channel",head).textContent=channel;
+    const channelText=node("span","lane-channel",head);channelText.textContent=channel;channelText.title=channel;
     const observed=node("span","",head);
     const action=node("span","lane-action",head);
     let level,meter;

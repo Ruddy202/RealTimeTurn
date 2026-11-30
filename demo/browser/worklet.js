@@ -1,10 +1,11 @@
 import { Resampler, PACKET_SAMPLES, makePacket } from "./resampler.js";
 
 class Capture extends AudioWorkletProcessor {
-    constructor() {
+    constructor(options) {
         super();
-        this.converter = new Resampler(sampleRate);
-        this.samples = new Float32Array(PACKET_SAMPLES);
+        this.mics = options?.processorOptions?.mics || 1;
+        this.converters = Array.from({length: this.mics}, () => new Resampler(sampleRate));
+        this.channels = Array.from({length: this.mics}, () => new Float32Array(PACKET_SAMPLES));
         this.length = 0;
         this.sequence = 0;
         this.credits = 12;
@@ -23,24 +24,32 @@ class Capture extends AudioWorkletProcessor {
 
     process(inputs) {
         if (this.stopped) return false;
-        const input = inputs[0][0];
-        if (!input) return true;
-        for (let i = 0; i < input.length; i++) {
+        const input = inputs[0];
+        if (!input || !input[0]) return true;
+        for (let i = 0; i < input[0].length; i++) {
             const frame = currentFrame + i;
             if (frame < this.startFrame) {
-                this.converter.prime(input[i]);
+                for (let c = 0; c < this.mics; c++) this.converters[c].prime(input[c] ? input[c][i] : 0);
                 continue;
             }
-            const sample = this.converter.push(input[i]);
-            if (sample === undefined) continue;
-            this.samples[this.length++] = sample;
+            // All converters share the same input clock, so they emit on the same frames.
+            let emitted = false;
+            for (let c = 0; c < this.mics; c++) {
+                const sample = this.converters[c].push(input[c] ? input[c][i] : 0);
+                if (sample !== undefined) {
+                    this.channels[c][this.length] = sample;
+                    emitted = true;
+                }
+            }
+            if (!emitted) continue;
+            this.length++;
             if (this.length === PACKET_SAMPLES) {
                 if (!this.credits) {
                     this.port.postMessage({error: "Browser audio buffer full"});
                     this.stopped = true;
                     return false;
                 }
-                const packet = makePacket(this.sequence++, this.samples);
+                const packet = makePacket(this.sequence++, this.channels);
                 this.port.postMessage({packet, frameEnd: frame + 1, sequence: this.sequence}, [packet]);
                 this.length = 0;
                 this.credits--;

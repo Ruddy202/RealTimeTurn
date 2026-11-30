@@ -9,21 +9,26 @@ export class AudioSession {
         this.fetchController = new AbortController();
     }
 
-    async prepare({mic, deviceId, audioUrl, onFailure, onProgress}) {
+    async prepare({mic, deviceIds = [""], audioUrl, onFailure, onProgress}) {
         if (mic) {
-            this.stream = await navigator.mediaDevices.getUserMedia({
-                video: false,
-                audio: {
-                    channelCount: {ideal: 1}, echoCancellation: {ideal: true},
-                    ...(deviceId ? {deviceId: {exact: deviceId}} : {}),
-                },
-            });
-            if (this.closed) {
-                this.stream.getTracks().forEach(track => track.stop());
-                throw new Error("Microphone start cancelled");
+            this.mics = deviceIds.length;
+            this.streams = [];
+            for (const deviceId of deviceIds) {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: false,
+                    audio: {
+                        channelCount: {ideal: 1}, echoCancellation: {ideal: true},
+                        ...(deviceId ? {deviceId: {exact: deviceId}} : {}),
+                    },
+                });
+                this.streams.push(stream);
+                if (this.closed) {
+                    this.streams.forEach(s => s.getTracks().forEach(track => track.stop()));
+                    throw new Error("Microphone start cancelled");
+                }
+                stream.getTracks().forEach(track =>
+                    track.addEventListener("ended", () => onFailure("Microphone disconnected")));
             }
-            this.stream.getTracks().forEach(track =>
-                track.addEventListener("ended", () => onFailure("Microphone disconnected")));
             try {
                 this.permission = await navigator.permissions.query({name: "microphone"});
                 this.onPermissionChange = () => {
@@ -37,12 +42,22 @@ export class AudioSession {
             if (this.closed) throw new Error("Microphone start cancelled");
             await this.context.audioWorklet.addModule("/worklet.js");
             if (this.closed) throw new Error("Microphone start cancelled");
-            this.input = this.context.createMediaStreamSource(this.stream);
+            this.inputs = this.streams.map(stream => this.context.createMediaStreamSource(stream));
             this.node = new AudioWorkletNode(this.context, "rtt-capture", {
-                channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1],
+                channelCount: this.mics, channelCountMode: "explicit",
+                channelInterpretation: this.mics === 1 ? "speakers" : "discrete",
+                outputChannelCount: [1], processorOptions: {mics: this.mics},
             });
             this.node.onprocessorerror = () => onFailure("Microphone processor stopped");
-            this.input.connect(this.node).connect(this.context.destination);
+            if (this.mics === 1) {
+                this.inputs[0].connect(this.node);
+            } else {
+                // One graph, one clock: each microphone becomes one channel of the capture input.
+                this.merger = this.context.createChannelMerger(this.mics);
+                this.inputs.forEach((input, c) => input.connect(this.merger, 0, c));
+                this.merger.connect(this.node);
+            }
+            this.node.connect(this.context.destination);
         }
         if (audioUrl) {
             const response = await fetch(audioUrl, {signal: this.fetchController.signal});
@@ -92,7 +107,7 @@ export class AudioSession {
         this.startPlayback();
         this.node.port.onmessage = ({data}) => {
             if (this.closed) return;
-            if (data.error || socket.readyState !== WebSocket.OPEN || socket.bufferedAmount > 50 * 648) {
+            if (data.error || socket.readyState !== WebSocket.OPEN || socket.bufferedAmount > 50 * (8 + 640 * this.mics)) {
                 onFailure(data.error || "Audio connection fell behind");
                 return;
             }
@@ -121,8 +136,9 @@ export class AudioSession {
         this.closed = true;
         this.fetchController.abort();
         if (this.onPermissionChange) this.permission.removeEventListener("change", this.onPermissionChange);
-        this.stream?.getTracks().forEach(track => track.stop());
-        this.input?.disconnect();
+        this.streams?.forEach(stream => stream.getTracks().forEach(track => track.stop()));
+        this.inputs?.forEach(input => input.disconnect());
+        this.merger?.disconnect();
         if (this.node) {
             this.node.disconnect();
             this.node.port.close();

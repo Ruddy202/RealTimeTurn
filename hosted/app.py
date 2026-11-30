@@ -50,8 +50,11 @@ def parse_start(data, key, catalog):
         raise ValueError("Unknown input mode")
     if mode != "replay" and data.get("consent") is not True:
         raise ValueError("Microphone consent required")
+    mics = data.get("mics", 1)
+    if type(mics) is not int or not 1 <= mics <= 4 or (mode == "replay" and mics != 1):
+        raise ValueError("Choose one to four microphones")
     if mode == "mic":
-        return mode, None, 0, 0, 1200
+        return mode, None, 0, 0, 1200, mics
     clip_id = data.get("clip")
     if not isinstance(clip_id, str) or clip_id not in catalog:
         raise ValueError("Unknown replay recording")
@@ -60,7 +63,7 @@ def parse_start(data, key, catalog):
     if type(speaker) is not int or not 0 <= speaker < len(entry["names"]):
         raise ValueError("Invalid replay speaker")
     start, ticks = bounded_window(data.get("start", 0), data.get("ticks"), entry["ticks"])
-    return mode, clip_id, speaker, start, ticks
+    return mode, clip_id, speaker, start, ticks, mics
 
 
 def make_app(origins, library=None, *, review_mode=None):
@@ -361,7 +364,7 @@ def make_app(origins, library=None, *, review_mode=None):
                     await ws.send_json(dict(type="state", state="busy", error=BUSY))
                     return ws
                 occupied = owns_slot = True
-            mode, ident, speaker, start, ticks = selection
+            mode, ident, speaker, start, ticks, mics = selection
             try:
                 if open_mode and ident in records:
                     clip = await prepare_library(ident, start, ticks, source)
@@ -378,7 +381,14 @@ def make_app(origins, library=None, *, review_mode=None):
                 await ws.send_json(dict(type="state", state="error", error="Recording could not be prepared"))
                 return ws
             session = Session(
-                ws, key, mode, clip, speaker, ticks, control_idle=8 if open_mode and mode == "replay" else None
+                ws,
+                key,
+                mode,
+                clip,
+                speaker,
+                ticks,
+                control_idle=8 if open_mode and mode == "replay" else None,
+                mics=mics,
             )
             if open_mode:
                 async with asyncio.timeout(ticks / 10 + 10):

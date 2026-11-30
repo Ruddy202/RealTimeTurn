@@ -14,15 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 RATE, TICK, PACKET = 16000, 1600, 320
 HEADER = struct.Struct("<II")
 PACKET_BYTES = HEADER.size + PACKET * 2
+MAX_MICS = 4
 
 
-def packet_pcm(message, expected):
-    if len(message) != PACKET_BYTES:
+def packet_pcm(message, expected, mics=1):
+    """One 20 ms packet: header, then PACKET samples per microphone (microphone-major)."""
+    if not 1 <= mics <= MAX_MICS or len(message) != HEADER.size + PACKET * 2 * mics:
         raise ValueError("Invalid audio packet length")
     sequence, first_sample = HEADER.unpack_from(message)
     if sequence != expected or first_sample != sequence * PACKET:
         raise ValueError("Audio packet missing or out of order")
-    pcm = np.frombuffer(message, dtype="<i2", offset=HEADER.size)
+    pcm = np.frombuffer(message, dtype="<i2", offset=HEADER.size).reshape(mics, PACKET)
     return pcm.astype(np.float32) / 32768
 
 
@@ -78,6 +80,11 @@ def replay_chunk(clip, index):
     return clip.pcm[:, index * TICK : (index + 1) * TICK]
 
 
-def live_chunk(mic, index, clip=None, speaker=0):
-    other = replay_chunk(clip, index)[speaker] if clip is not None else np.zeros(TICK, dtype=np.float32)
-    return np.stack((mic, other))
+def live_chunk(mics, index, clip=None, speaker=0):
+    """Microphone lanes, then the replayed participant (Live + Replay) or, for one microphone, a silent lane."""
+    lanes = list(mics)
+    if clip is not None:
+        lanes.append(replay_chunk(clip, index)[speaker])
+    elif len(lanes) == 1:
+        lanes.append(np.zeros(TICK, dtype=np.float32))
+    return np.stack(lanes)

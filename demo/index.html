@@ -237,7 +237,7 @@ function start(){
 $("go").onclick=start;$("halt").onclick=()=>fetch("/api/stop",{method:"POST",body:"{}"});
 function showSummary(s){$("sumCard").hidden=false;
   $("sum").innerHTML=`${s.steps} steps (${s.seconds.toFixed(0)} s), ${s.fires} decisions fired<br>latency median ${s.median.toFixed(1)} / p95 ${s.p95.toFixed(1)} / p99 ${s.p99.toFixed(1)} / max ${s.max.toFixed(1)} ms<br>compute median ${s.compute_median.toFixed(1)} ms<br><b>deadline misses: ${s.misses}</b> of ${s.steps}<br><span style="color:var(--muted)">log: ${s.log}</span>`}
-function sizeCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute("height");
+function sizeCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=+(cv.dataset.h||(cv.dataset.h=cv.getAttribute("height")));cv.style.height=h+"px";
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);return [g,w,h]}
 function drawLane(i){

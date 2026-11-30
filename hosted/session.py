@@ -43,8 +43,9 @@ def statistics(values):
 
 
 class Session:
-    def __init__(self, socket, key, mode, clip, speaker, ticks, *, control_idle=None):
+    def __init__(self, socket, key, mode, clip, speaker, ticks, *, control_idle=None, mics=1):
         self.socket = socket
+        self.mics = mics
         self.key = key
         self.mode = mode
         self.clip = clip
@@ -67,9 +68,10 @@ class Session:
             self.names = list(clip.names)
             self.live = [False] * len(self.names)
         else:
-            lane = f"{clip.names[speaker]} (replay)" if clip else "Silent lane"
-            self.names = ["Browser microphone", lane]
-            self.live = [True, False]
+            microphones = ["Browser microphone"] if mics == 1 else [f"Microphone {i + 1}" for i in range(mics)]
+            others = [f"{clip.names[speaker]} (replay)"] if clip else ["Silent lane"] if mics == 1 else []
+            self.names = microphones + others
+            self.live = [True] * mics + [False] * len(others)
 
     def finish(self, status, reason=""):
         if not self.done.is_set():
@@ -93,7 +95,7 @@ class Session:
                     try:
                         if self.expected >= self.limit * 5:
                             raise ValueError("Audio exceeds the configured session length")
-                        pcm = packet_pcm(message.data, self.expected)
+                        pcm = packet_pcm(message.data, self.expected, self.mics)
                         if self.first_packet is None:
                             self.first_packet = received
                         offset = received - self.first_packet - self.expected * PACKET / RATE
@@ -166,7 +168,7 @@ class Session:
         if perf_counter() - ready > PROCESSING_SLACK:
             self.finish("error", "Audio processing fell behind. Start a new session.")
             return None, None
-        return live_chunk(np.concatenate(chunks), k, self.clip, self.speaker), ready
+        return live_chunk(np.concatenate(chunks, axis=1), k, self.clip, self.speaker), ready
 
     async def run(self):
         receiver = asyncio.create_task(self.receive())
@@ -180,7 +182,11 @@ class Session:
                 names=self.names,
                 K=len(self.names),
                 live=self.live,
-                source=self.clip.label if self.clip else "Browser microphone",
+                source=(
+                    self.clip.label
+                    if self.clip
+                    else "Browser microphone" if self.mics == 1 else f"{self.mics} microphones"
+                ),
                 horizons=HORIZONS,
                 controller="gb",
                 speak=engine.ts,

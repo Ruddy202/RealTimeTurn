@@ -136,10 +136,10 @@ The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.s
 Follow the [README setup instructions to launch and open the browser app](../README.md#run-locally). Both bundled 70 s recordings are available immediately.
 
 - **Replay** plays a recording and shows each participant on a separate lane.
-- **Live + Replay** pairs one browser microphone with one selected recorded channel. Use headphones in this mode.
-- **Live** uses one browser microphone. Everyone sharing it is treated as one participant.
+- **Live + Replay** pairs one to four browser microphones with one selected recorded channel. Use headphones in this mode.
+- **Live** uses one to four browser microphones, each one participant; everyone sharing a microphone counts as that participant. With a single microphone the app adds a silent companion lane (the engine needs at least two lanes). Forecasts and uncertainty are shown, but the policy practically never selects an action: it was fitted on meetings with several active participants, and a lane of digital silence lies outside that data. Selections appear with two or more microphones or in Live + Replay.
 
-Replay and Live + Replay can run for up to 300 s when the selected recording is long enough. Live can run for up to 120 s. The server runs one inference session at a time. For microphone modes, get consent from everyone audible, tick the consent box and grant microphone access in the browser. The device menu populates after permission.
+Replay and Live + Replay can run for up to 300 s when the selected recording is long enough. Live can run for up to 120 s. The server runs one inference session at a time. For microphone modes, get consent from everyone audible, tick the consent box and grant microphone access in the browser. The device menu populates after permission. **Add microphone** adds up to three more devices; each must be different. The page captures all microphones in one Web Audio graph, so they share one clock, and sends one 20 ms block per microphone in each packet.
 
 The base dependencies are defined in `pyproject.toml`. From the repository root, `python -m pip install -r requirements.txt` invokes the same editable install. The inference frontend uses Silero VAD 6.2.3 and the frozen GB Policy uses scikit-learn 1.9.0. These are pinned so a clean installation uses the verified frontend and can load the serialized policy. Use `python scripts/verify.py` after installing the [frozen weights](../weights/README.md) when validating a different machine.
 
@@ -153,7 +153,7 @@ Every replay begins from an empty engine state and recomputes predictions. For t
 
 ### Advanced local USB demo
 
-Use the advanced USB interface when you need multiple microphones attached to the machine running the server, or want to replay from a prepared corpus manifest. It also supports the packaged excerpts. Install the verified weights with `scripts/fetch_weights.py`, then run the launcher from the repository root.
+Use the advanced USB interface when you want capture through PortAudio on the machine running the server (devices must record at 16 kHz natively), or want to replay from a prepared corpus manifest. It also supports the packaged excerpts. Install the verified weights with `scripts/fetch_weights.py`, then run the launcher from the repository root.
 
 ```sh
 python scripts/demo/serve.py
@@ -169,7 +169,7 @@ Open the address printed by the launcher. The USB interface lists prepared meeti
 
 **Browser playback alignment.** In one 300 s replay the 5th–95th percentile range of the displayed step relative to the browser’s audio output clock was −14 to +7 ms, with a −2 ms median and 0.04 ms/min drift. This compares browser clocks. Output-device delay, for example from Bluetooth, may be unavailable to the browser.
 
-**Microphone tests.** *Physical, earlier deployment:* on 26 November the authors used the hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. *Simulated, final deployment:* automated browser regressions exercised Replay, Live + Replay and Live with generated microphone input, including channel mapping and consent withdrawal. *Device access, final deployment:* Chrome listed and opened the physical microphones of a Linux test machine in both the online and local apps; this confirms device selection and capture, not speech-driven behaviour. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference and automatic wake after platform inactivity remain unmeasured.
+**Microphone tests.** *Physical, earlier deployment:* on 26 November the authors used the hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. *Simulated, final deployment:* automated browser regressions exercised Replay, Live + Replay and Live with generated microphone input, including channel mapping and consent withdrawal. *Device access, final deployment:* Chrome listed and opened the physical microphones of a Linux test machine in both the online and local apps. *Physical, multiple microphones (30 November):* on a Linux machine with two USB microphones, the local app captured both together as two participants in Live and, with a recorded participant, in Live + Replay; speech was detected on each lane, SPEAK and BACKCHANNEL selections occurred, and no step exceeded 100 ms (medians 9-11 ms). The authors also tested the reviewer package independently. Three or four simultaneous physical microphones were not tested. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference and automatic wake after platform inactivity remain unmeasured.
 
 **Privacy and origin checks.** Hosted microphone audio is streamed over an encrypted connection and processed in memory. The app writes neither microphone audio nor session history to disk. The hosting proxy may reflect the requesting origin in CORS headers without credentials. Application tickets and inference WebSockets still require the app’s own origin.
 
