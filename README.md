@@ -22,10 +22,10 @@ Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ming Liu<sup>1<
 RealTimeTurn processes participant audio in 100 ms steps. Its causal future-activity predictor (FA Predictor) estimates each participant’s speech activity and uncertainty over four horizons up to two seconds ahead. A policy selects WAIT, BACKCHANNEL or SPEAK for a silent artificial participant. The interface shows these decisions and produces no speech.
 
 <p align="center">
-  <img src="docs/images/demo_browser_replay.png" alt="Four-participant Mandarin AliMeeting replay in RealTimeTurn. Participant lanes show four forecast horizons, detected speech, uncertainty and past policy selections. SPK8016 is speaking, and the current action is WAIT.">
+  <img src="docs/images/demo_browser_replay.png" alt="Four-participant English AMI replay in RealTimeTurn, dark theme. Participant lanes show four forecast horizons, detected speech, uncertainty and past policy selections. MEE009 is speaking, and the current action is WAIT.">
 </p>
 
-*The browser demo 65 s into the Mandarin quick-start excerpt (AliMeeting R8001_M8004) with the GB Policy. Circles mark BACKCHANNEL and triangles SPEAK selections; the right edge of each lane is the current audio position. [AliMeeting excerpt credits and CC BY-SA 4.0 licence](data/demo_clips/ATTRIBUTION.md)*
+*The browser demo 40 s into the English quick-start excerpt (AMI ES2003a) with the GB Policy, dark theme. Brighter forecast cells are likelier; circles mark BACKCHANNEL and triangles SPEAK selections; the right edge of each lane is the current audio position. [AMI excerpt credits and CC BY 4.0 licence](data/demo_clips/ATTRIBUTION.md)*
 
 ## Architecture
 

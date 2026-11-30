@@ -181,7 +181,9 @@ footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
   .research th[scope=row] {grid-column:1/-1}
   .research td::before {content:attr(data-label) " ";color:var(--muted)}
 }
+.on-dark{display:none}
 @media(prefers-color-scheme:dark) {
+  .on-light{display:none} .on-dark{display:inline}
   :root {
     --paper:#142322; --panel:#1a2d2a; --surface:#213834; --ink:#edf5f2; --muted:#bdcfca;
     --p0:#5fc6cf; --p1:#f07bb0; --p2:#a9cc5a; --p3:#e0b24a; --p4:#a8b4c4; --line:#465d58; --control:#7f9b95; --focus:#9fdfc8; --link:#a2e4cd; --active:#2c5349; --button:#a2e4cd;
@@ -291,7 +293,7 @@ footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
   </section>
 
   <section class="legend" aria-label="How to read the timelines">
-    <span><i class="forecast-key" aria-hidden="true"></i><strong>Forecast</strong> 0–2 s ahead, darker = likelier</span>
+    <span><i class="forecast-key" aria-hidden="true"></i><strong>Forecast</strong> 0–2 s ahead, <span class="on-light">darker</span><span class="on-dark">brighter</span> = likelier</span>
     <span><i class="voice-key" aria-hidden="true"></i><strong>Speech</strong></span>
     <span><i class="unc-key" aria-hidden="true"></i><strong>Uncertainty</strong></span>
     <span><b class="symbol-bc">●</b> BACKCHANNEL</span>
@@ -332,7 +334,7 @@ footer {padding-block:14px 20px;font-size:.85rem;color:var(--muted)}
           </ol>
           <h3 id="readingHeading" tabindex="-1">Reading the display</h3>
           <dl class="reading">
-            <dt>Forecast</dt><dd>The predicted chance that each participant will be speaking in four intervals over the next 2 s (0–200, 200–600, 600–1200 and 1200–2000 ms). Each column is the forecast made at that moment; darker means likelier.</dd>
+            <dt>Forecast</dt><dd>The predicted chance that each participant will be speaking in four intervals over the next 2 s (0–200, 200–600, 600–1200 and 1200–2000 ms). Each column is the forecast made at that moment; <span class="on-light">darker</span><span class="on-dark">brighter</span> means likelier.</dd>
             <dt>Speech</dt><dd>Who is talking now, detected from the audio, in each participant's colour.</dd>
             <dt>Uncertainty</dt><dd>How unsure the forecast is, in bits: 0 means confident, 1 means maximally unsure.</dd>
             <dt>● BACKCHANNEL</dt><dd>A moment where a brief acknowledgement, such as "mm-hm" or "yeah", would fit.</dd>
