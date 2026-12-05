@@ -4,7 +4,7 @@
 
 ### An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection
 
-Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ming Liu<sup>1</sup> · Wei Luo<sup>1</sup> · Ye Zhu<sup>2</sup> · Akan Cosgun<sup>3</sup>
+Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ye Zhu<sup>2</sup> · Akan Cosgun<sup>3</sup> · Wei Luo<sup>1</sup> · Ming Liu<sup>1</sup>
 
 <sup>1</sup> School of Information Technology, Deakin University, Melbourne, VIC, Australia · <sup>2</sup> Frontier AI Limited, Hong Kong SAR · <sup>3</sup> Arm, Cambridge, United Kingdom
 
@@ -80,7 +80,7 @@ Use the provisional citation in [CITATION.cff](CITATION.cff).
 ```bibtex
 @misc{patamia2026realtimeturn,
   title  = {{RealTimeTurn}: An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection},
-  author = {Patamia, Rutherford A. and Liu, Tianyuan and Liu, Ming and Luo, Wei and Zhu, Ye and Cosgun, Akan},
+  author = {Patamia, Rutherford A. and Liu, Tianyuan and Zhu, Ye and Cosgun, Akan and Luo, Wei and Liu, Ming},
   year   = {2026}
 }
 ```
