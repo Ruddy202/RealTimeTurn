@@ -8,7 +8,7 @@ Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ye Zhu<sup>2</s
 
 <sup>1</sup> School of Information Technology, Deakin University, Melbourne, VIC, Australia · <sup>2</sup> Frontier AI Limited, Hong Kong SAR · <sup>3</sup> Arm, Cambridge, United Kingdom
 
-**[Try the browser demo](https://ruddy-realtimeturn.hf.space/)** · **[Run locally](#run-locally)** · **[Results](#results)** · **[Reproduce](docs/reproduce.md)** · **[Citation](#citation)**
+**[Try the browser demo](https://ruddy-realtimeturn.hf.space/)** · **[Run locally](#run-locally)** · **[Research artifacts](https://doi.org/10.5281/zenodo.24487294)** · **[Results](#results)** · **[Reproduce](docs/reproduce.md)** · **[Citation](#citation)**
 
 <a href="https://ruddy-realtimeturn.hf.space/"><img alt="Demo: Hugging Face Space" src="https://img.shields.io/badge/Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000"></a>
 <a href="docs/reproduce.md"><img alt="Reproduce: guide" src="https://img.shields.io/badge/Reproduce-guide-4B5563"></a>
@@ -46,11 +46,13 @@ The held-out meetings had been used in earlier evaluations. Acoustic and text ex
 
 ## Demonstration
 
-The [online demo](https://ruddy-realtimeturn.hf.space/) opens without an account or access code and runs the browser application in this repository ([hosted/](hosted/), [demo/browser/](demo/browser/)), in Replay, Live + Replay and Live modes. Its deployment configuration, credentials and private model and recording stores are not part of the repository. Online, the recording library offers 1,126 entries from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. Locally, the same app starts with the two packaged excerpts and can use an approved local copy of the library. Live and Live + Replay accept one to four browser microphones, one per participant. An advanced local interface for USB microphones is also included. [Demo modes, recording sources, USB interface and verification](docs/reproduce.md#8-browser-demonstration)
+The [online demo](https://ruddy-realtimeturn.hf.space/) opens without an account or access code and runs the browser application in this repository ([hosted/](hosted/), [demo/browser/](demo/browser/)), in Replay, Live + Replay and Live modes. Its deployment configuration, credentials and private model and recording stores are not part of the repository. Online, the recording library offers 1,126 entries from 405 meetings, including 44 complete held-out recordings, plus the two quick-start excerpts. Locally, the same app starts with the two packaged excerpts and can use an approved local copy of the library. Live and Live + Replay accept one to four browser microphones, one per participant. An advanced local interface for USB microphones is also included. [Narrated demonstration video (2:23)](https://youtu.be/NlVddXWWJaI) · [Demo modes, recording sources, USB interface and verification](docs/reproduce.md#8-browser-demonstration)
 
 ## Run locally
 
-From the repository root, use Python 3.11 or 3.12. The PyTorch wheel command below is for the verified Linux CPU setup. On another platform, use matching PyTorch and torchaudio builds for that platform.
+**Standalone demonstration package (Linux and macOS).** The [Zenodo release, version 1.1.0](https://doi.org/10.5281/zenodo.24853541), includes `RealTimeTurn-demo-final.zip` with the frozen FA Predictor and GB Policy artifacts, the two quick-start excerpts and four 90 s held-out examples, installation instructions and reference-output verification. It supports offline operation after installation. Files are restricted during review; authorised reviewers use the reviewer-access link in the submission. Follow the README inside the ZIP for this installation route.
+
+**From source.** From the repository root, use Python 3.11 or 3.12. The PyTorch wheel command below is for the verified Linux CPU setup. On another platform, use matching PyTorch and torchaudio builds for that platform.
 
 ```sh
 python -m venv .venv
@@ -60,7 +62,7 @@ python -m pip install -e .
 RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
 ```
 
-Once the server reports that it is ready, [open the local browser demo](http://127.0.0.1:7860/) and choose English or Mandarin under **Quick start**. The app verifies the frozen weights at startup. Reviewers obtain the archive separately through the restricted route. [Weights and checksums](weights/README.md) · [Optional recording library](docs/reproduce.md#recording-sources)
+Once the server reports that it is ready, [open the local browser demo](http://127.0.0.1:7860/) and choose English or Mandarin under **Quick start**. The app verifies the frozen weights at startup. Obtain `realtimeturn_weights_20261124.tar.gz` from the [Zenodo record](https://doi.org/10.5281/zenodo.24487294) using authorised access. [Weights and checksums](weights/README.md) · [Optional recording library](docs/reproduce.md#recording-sources)
 
 ## Reproducibility
 

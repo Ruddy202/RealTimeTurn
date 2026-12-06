@@ -1,6 +1,8 @@
 # Reproducing the experiments
 
-Run these commands from the repository root after [installation](../README.md#run-locally). Training the neural models uses CUDA. The demo and evaluation of the frozen checkpoints can run on CPU.
+Run these commands from the repository root after [installation from source](../README.md#run-locally). Training the neural models uses CUDA. The demo and evaluation of the frozen checkpoints can run on CPU.
+
+The [Zenodo release](https://doi.org/10.5281/zenodo.24853541) includes the complete research weights archive and a separate standalone demonstration ZIP. This guide covers the full research repository; the ZIP is intended for local demonstration and verification, not full corpus-level reproduction. Both archives are restricted during review. See [weights and access information](../weights/README.md).
 
 Obtain [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) and [AliMeeting](https://www.openslr.org/119/) from their official sources for corpus-level reproduction. Set the paths to your copies and output directories:
 

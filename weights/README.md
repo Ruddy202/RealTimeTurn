@@ -2,7 +2,11 @@
 
 The frozen weights are distributed separately under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt). The archive contains trained parameters and statistics. [Training-data attribution and contents](ATTRIBUTION.md)
 
-The Zenodo record is available as metadata. During review, archive downloads use the restricted reviewer route. Public release requires separate authorisation. [Zenodo record](https://doi.org/10.5281/zenodo.24487295)
+[Zenodo: latest release](https://doi.org/10.5281/zenodo.24487294) · [Version 1.1.0](https://doi.org/10.5281/zenodo.24853541)
+
+The published version 1.1.0 includes both the original research weights archive and `RealTimeTurn-demo-final.zip`, a standalone Linux/macOS demonstration package containing the three frozen inference artifacts and six demonstration excerpts. The ZIP has its own installation and attribution documentation. The metadata are public, but files remain restricted during review; use the authorised reviewer-access link provided with the submission. Public file release requires separate authorisation.
+
+The checksums and installation instructions below refer to the complete research weights archive, not the standalone demonstration ZIP.
 
 **Archive:** `realtimeturn_weights_20261124.tar.gz`
 
