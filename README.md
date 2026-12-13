@@ -57,12 +57,12 @@ The [online demo](https://ruddy-realtimeturn.hf.space/) opens without an account
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install torch==2.7.0 torchaudio==2.7.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install torch==2.10.0+cpu torchaudio==2.10.0+cpu --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -e .
 RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz python -m hosted.app
 ```
 
-Once the server reports that it is ready, [open the local browser demo](http://127.0.0.1:7860/) and choose English or Mandarin under **Quick start**. The app verifies the frozen weights at startup. Obtain `realtimeturn_weights_20261124.tar.gz` from the [Zenodo record](https://doi.org/10.5281/zenodo.24487294) using authorised access. [Weights and checksums](weights/README.md) · [Optional recording library](docs/reproduce.md#recording-sources)
+Once the server reports that it is ready, [open the local browser demo](http://127.0.0.1:7860/) and choose English or Mandarin under **Quick start**. The app verifies every frozen artifact against its trusted size and SHA-256 before loading it. Obtain `realtimeturn_weights_20261124.tar.gz` from the [Zenodo record](https://doi.org/10.5281/zenodo.24487294) using authorised access. [Weights and checksums](weights/README.md) · [Optional recording library](docs/reproduce.md#recording-sources)
 
 ## Reproducibility
 
@@ -73,7 +73,7 @@ python scripts/fetch_weights.py --archive /path/to/realtimeturn_weights_20261124
 python scripts/verify.py
 ```
 
-The verifier uses the complete 70-second English AMI and Mandarin AliMeeting excerpts (700 100 ms steps each). It checks their hashes, full-length frozen engine references, repeated deterministic runs and paced replays through the advanced local server. If the authorised weights archive is available locally, set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` when running the verifier to also exercise the browser application's local HTTP and WebSocket replay path. Deadline misses are reported and cause the paced replay checks to fail; they are not hidden or removed from the timing totals.
+The installation verifier now uses the complete packaged 70-second English AMI and Mandarin AliMeeting conversational recordings (700 100 ms steps each), rather than the historical synthetic fixture. The three frozen inference artifacts, exact-action references and `1e-3` probability-agreement criterion are unchanged. It checks recording and model hashes, repeated deterministic runs, rejection of missing or altered model files before deserialization, and paced replays through the advanced local server. If the authorised weights archive is available locally, set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` when running the verifier to also exercise the browser application's local HTTP and WebSocket replay path. The 100 ms deadline is unchanged; timing misses are reported separately from functional and numerical results.
 
 The release was verified stage by stage against stored inputs and outputs. Complete retraining and an end-to-end reconstruction from raw corpora were outside those checks. [Reproduction guide](docs/reproduce.md) · [Verification scope](docs/reproduce.md#verification-status) · [Frozen settings](configs/)
 

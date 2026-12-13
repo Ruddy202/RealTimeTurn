@@ -1,6 +1,7 @@
 """Streaming wrapper for the TCN"""
 
 from pathlib import Path
+from io import BytesIO
 import numpy as np
 import torch
 
@@ -18,10 +19,16 @@ class LearnedTCN(Predictor):
         self.name = f"learned:{name}"
         d = MODELS / "fa" / name
         self.model = TCN()
-        self.model.load_state_dict(torch.load(checkpoint or d / ckpt, map_location="cpu"))
+        checkpoint_source = checkpoint or d / ckpt
+        if isinstance(checkpoint_source, (bytes, bytearray, memoryview)):
+            checkpoint_source = BytesIO(bytes(checkpoint_source))
+        self.model.load_state_dict(torch.load(checkpoint_source, map_location="cpu", weights_only=True))
         self.model.eval()
         torch.set_num_threads(1)
-        st = np.load(stats or PROC / "feats/stats.npz")
+        stats_source = stats or PROC / "feats/stats.npz"
+        if isinstance(stats_source, (bytes, bytearray, memoryview)):
+            stats_source = BytesIO(bytes(stats_source))
+        st = np.load(stats_source)
         self.mu, self.sd = st["mean"].astype(np.float32), st["std"].astype(np.float32)
         self.sil = StreamingSilero(gate=None)
 

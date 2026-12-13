@@ -136,6 +136,52 @@ def check_artifacts():
     return ok
 
 
+def check_modified_artifacts_rejected_before_deserialization():
+    import shutil
+    from unittest.mock import patch
+
+    from rtt.integrity import ArtifactIntegrityError, FROZEN_DEMO_ARTIFACTS
+    from rtt.live import engine as live_engine
+
+    calls = []
+
+    def forbidden_deserializer(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("a deserializer ran before every artifact was verified")
+
+    ok = True
+    with tempfile.TemporaryDirectory(prefix="rtt-altered-weights-") as temp:
+        for altered in (*FROZEN_DEMO_ARTIFACTS, "missing-artifact"):
+            candidate = Path(temp) / altered.replace(".", "-")
+            candidate.mkdir()
+            for name in FROZEN_DEMO_ARTIFACTS:
+                shutil.copyfile(WEIGHTS / name, candidate / name)
+            if altered == "missing-artifact":
+                (candidate / "feature_stats.npz").unlink()
+            else:
+                path = candidate / altered
+                payload = bytearray(path.read_bytes())
+                payload[len(payload) // 2] ^= 1
+                path.write_bytes(payload)
+
+            calls.clear()
+            rejected = False
+            try:
+                with (
+                    patch.object(live_engine, "WEIGHTS", candidate),
+                    patch("joblib.load", side_effect=forbidden_deserializer),
+                    patch("torch.load", side_effect=forbidden_deserializer),
+                    patch("numpy.load", side_effect=forbidden_deserializer),
+                ):
+                    live_engine.LiveEngine()
+            except ArtifactIntegrityError:
+                rejected = True
+            ok &= rejected and not calls
+
+    report("modified/missing demo files rejected before deserialization", ok)
+    return ok
+
+
 def run_engine(engine, audio):
     engine.reset(audio.shape[0])
     actions, probabilities, latencies = [], [], []
@@ -483,6 +529,7 @@ def check_browser_app(references, temp):
 
 
 def main():
+    passed = True
     missing = [
         name for name in ("fa_predictor.pt", "gb_policy.joblib", "feature_stats.npz")
         if not (WEIGHTS / name).is_file()
@@ -495,6 +542,7 @@ def main():
         temp = Path(tmp)
         report("real-speech recording integrity", check_audio())
         report("frozen model artifact checksums", check_artifacts())
+        report("altered-artifact pre-deserialization protection", check_modified_artifacts_rejected_before_deserialization())
         check_engine(references)
         check_advanced_server(references, temp)
         browser_ok = check_browser_app(references, temp)

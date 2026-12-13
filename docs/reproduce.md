@@ -246,6 +246,7 @@ What has been checked, and what has not. Each stage was checked on its own, star
 
 Checked:
 
+- The standalone installation verifier now uses the packaged English and Mandarin real conversational recordings, not the historical synthetic fixture. Its three frozen inference artifacts, exact action references and `1e-3` probability tolerance are unchanged.
 - The released checkpoints load with exact key and shape matching (`torch.load(..., weights_only=True)`).
 - Re-scoring the development meetings with the released Temporal, SA, SA + Audio and SA + Text checkpoints reproduces the stored scores (largest absolute difference 8e-7, batch-size rounding; identical for SA + Audio and SA + Text).
 - The evaluator reproduces the stored SA Policy result exactly (decoder grid, selected operating point, paired comparisons, controls).

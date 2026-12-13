@@ -10,17 +10,13 @@ import tempfile
 from time import monotonic
 import urllib.parse
 import urllib.request
+from rtt.integrity import FROZEN_DEMO_ARTIFACTS
 
 ARCHIVE_SHA256 = "00a8f008e705e56564efc86cc3fa6f3b1372d43a919e44d3141ff67269d72ad5"
 ARCHIVE_BYTES = 84_439_501
 HUB_ENDPOINT = "https://huggingface.co"
 HUB_MODEL_REPO = "Ruddy/RealTimeTurn-Weights"
-# Frozen member hashes from scripts/fetch_weights.py at the approved commit.
-MEMBERS = {
-    "fa_predictor.pt": (1_775_905, "386b8ee11839effecbc2c521950ff8a5fc378b23e3c2bc264aa410713bc36c62"),
-    "feature_stats.npz": (2_086, "fd9463d608af42523ef2b4750200b04d9cc581aeed0c9ac5a9095b6ede45aa57"),
-    "gb_policy.joblib": (1_258_585, "5e6a5a6f97e21d72240ec34fab6e08e46e9097b3ed7d43b972c9143faea125a1"),
-}
+MEMBERS = FROZEN_DEMO_ARTIFACTS
 
 
 def sha256(path):
@@ -149,8 +145,27 @@ def install_archive(directory):
             raise ValueError("Required frozen checkpoint missing")
 
 
+def install_files(directory):
+    """Copy bundled local artifacts into private staging and verify each one."""
+    source_dir = Path(os.environ["RTT_WEIGHTS_FILES"])
+    with tempfile.TemporaryDirectory(dir=directory) as temp:
+        staging = Path(temp)
+        for name, (size, checksum) in MEMBERS.items():
+            source = source_dir / name
+            target = staging / name
+            shutil.copyfile(source, target)
+            target.chmod(0o600)
+            if target.stat().st_size != size or sha256(target) != checksum:
+                raise ValueError(f"Frozen checkpoint checksum mismatch: {name}")
+        for name in MEMBERS:
+            (staging / name).replace(directory / name)
+
+
 def install(directory):
     """Install into a process-private temporary directory before any model import."""
+    if os.environ.get("RTT_WEIGHTS_FILES"):
+        install_files(directory)
+        return
     hub_configured = os.environ.get("RTT_WEIGHTS_REVISION") or os.environ.get("RTT_HF_WEIGHTS_TOKEN")
     archive_configured = os.environ.get("RTT_WEIGHTS_ARCHIVE") or os.environ.get("RTT_WEIGHTS_URL")
     if hub_configured or not archive_configured:

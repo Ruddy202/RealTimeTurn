@@ -1,10 +1,12 @@
 import json
+from io import BytesIO
 import time
 
 import joblib
 import numpy as np
 
 from rtt.models.predictor import LearnedTCN
+from rtt.integrity import read_verified_demo_artifacts
 from rtt.paths import CONFIGS, WEIGHTS
 from rtt.policy.data import BC, SPEAK, WAIT, features
 from rtt.policy.gb import UNC_COL, features3, predict_variant
@@ -25,9 +27,12 @@ class LiveEngine:
         self.refract = self.cfg["refractory_steps"]
         self.persistence = self.cfg["persistence_steps"]
         self.gate = self.cfg["entropy_gate"]
-        self.models = joblib.load(WEIGHTS / "gb_policy.joblib")
+        artifacts = read_verified_demo_artifacts(WEIGHTS)
+        self.models = joblib.load(BytesIO(artifacts["gb_policy.joblib"]))
         self.predictor = LearnedTCN(
-            name="fa_predictor", checkpoint=WEIGHTS / "fa_predictor.pt", stats=WEIGHTS / "feature_stats.npz"
+            name="fa_predictor",
+            checkpoint=artifacts["fa_predictor.pt"],
+            stats=artifacts["feature_stats.npz"],
         )
         self.warm()
 
