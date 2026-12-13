@@ -19,7 +19,7 @@ Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ye Zhu<sup>2</s
 
 </div>
 
-RealTimeTurn processes participant audio in 100 ms steps. Its causal future-activity predictor (FA Predictor) estimates each participant’s speech activity and uncertainty over four horizons up to two seconds ahead. A policy selects WAIT, BACKCHANNEL or SPEAK for a silent artificial participant. The interface shows these decisions and produces no speech.
+An artificial participant in a group conversation must anticipate who will speak and decide when to wait, acknowledge or take the floor. RealTimeTurn makes these forecasts and decisions inspectable as they happen. It processes participant audio in 100 ms steps. Its causal future-activity predictor (FA Predictor) estimates each participant’s speech activity and uncertainty over four horizons up to two seconds ahead. A policy selects WAIT, BACKCHANNEL or SPEAK for a silent artificial participant. The interface shows these decisions and produces no speech.
 
 <p align="center">
   <img src="docs/images/demo_browser_replay.png" alt="Four-participant English AMI replay in RealTimeTurn, dark theme. Participant lanes show four forecast horizons, detected speech, uncertainty and past policy selections. MEE009 is speaking, and the current action is WAIT.">
@@ -73,7 +73,7 @@ python scripts/fetch_weights.py --archive /path/to/realtimeturn_weights_20261124
 python scripts/verify.py
 ```
 
-The installation verifier now uses the complete packaged 70-second English AMI and Mandarin AliMeeting conversational recordings (700 100 ms steps each), rather than the historical synthetic fixture. The three frozen inference artifacts, exact-action references and `1e-3` probability-agreement criterion are unchanged. It checks recording and model hashes, repeated deterministic runs, rejection of missing or altered model files before deserialization, and paced replays through the advanced local server. If the authorised weights archive is available locally, set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` when running the verifier to also exercise the browser application's local HTTP and WebSocket replay path. The 100 ms deadline is unchanged; timing misses are reported separately from functional and numerical results.
+The installation verifier uses the complete packaged 70-second English AMI and Mandarin AliMeeting recordings (700 100 ms steps each). These two real-speech reference sequences supersede the 300-step four-participant test sequence described in the paper's appendix; the three frozen inference artifacts, exact-action references and `1e-3` probability-agreement criterion are unchanged. It checks recording and model hashes, repeated deterministic runs, rejection of missing or altered model files before deserialisation, and paced replays through the advanced local server. If the authorised weights archive is available locally, set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` when running the verifier to also exercise the browser application's local HTTP and WebSocket replay path. RealTimeTurn is a soft real-time system: the 100 ms deadline is unchanged, but it is not guaranteed, and timing misses are reported separately from functional and numerical results.
 
 The release was verified stage by stage against stored inputs and outputs. Complete retraining and an end-to-end reconstruction from raw corpora were outside those checks. [Reproduction guide](docs/reproduce.md) · [Verification scope](docs/reproduce.md#verification-status) · [Frozen settings](configs/)
 
@@ -89,6 +89,6 @@ Use the provisional citation in [CITATION.cff](CITATION.cff).
 }
 ```
 
-## License
+## Licence
 
 Code is Apache-2.0. The frozen weights are CC BY-SA 4.0 and the weights archive contains no corpus audio or annotations. The two demonstration excerpts are separately licensed (AMI CC BY 4.0, AliMeeting CC BY-SA 4.0). The complete corpora are not redistributed here. [Code licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Weights attribution](weights/ATTRIBUTION.md) · [Excerpt attribution and changes](data/demo_clips/ATTRIBUTION.md)

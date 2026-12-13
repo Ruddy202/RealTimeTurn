@@ -2,7 +2,7 @@
 
 Run these commands from the repository root after [installation from source](../README.md#run-locally). Training the neural models uses CUDA. The demo and evaluation of the frozen checkpoints can run on CPU.
 
-The [Zenodo release](https://doi.org/10.5281/zenodo.24853541) includes the complete research weights archive and a separate standalone demonstration ZIP. This guide covers the full research repository; the ZIP is intended for local demonstration and verification, not full corpus-level reproduction. Both archives remain restricted on Zenodo and are not publicly downloadable. See [weights and access information](../weights/README.md).
+The [Zenodo release](https://doi.org/10.5281/zenodo.24853541) (version 1.1.0) includes the complete research weights archive, `realtimeturn_weights_20261124.tar.gz`, and the standalone demonstration package, `RealTimeTurn-demo-final.zip`. This guide covers the full research repository; the ZIP is intended for local demonstration and verification, not full corpus-level reproduction. Both archives remain restricted on Zenodo and are not publicly downloadable. See [weights and access information](../weights/README.md).
 
 Obtain [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) and [AliMeeting](https://www.openslr.org/119/) from their official sources for corpus-level reproduction. Set the paths to your copies and output directories:
 
@@ -24,7 +24,7 @@ python scripts/data/build_va.py --workers 12        # 50 Hz voice-activity label
 python scripts/data/build_events.py                 # turn-taking events
 ```
 
-`configs/exclusions.json` lists the two meetings that are excluded from all experiments (AMI IS1003b, AliMeeting R1019_M4056); the data scripts combine it with the exclusions found by the audit. Manifest paths keep the `AMI_Dataset/` and `AliMeeting_Dataset/` prefixes, which are resolved against `RTT_AMI_ROOT` and `RTT_ALIMEETING_ROOT`; the directory layout below those roots is the one of the official downloads.
+`configs/exclusions.json` lists the two meetings that are excluded from all experiments (AMI IS1003b, AliMeeting R1019_M4056); the data scripts combine it with the exclusions found by the audit. Manifest paths keep the `AMI_Dataset/` and `AliMeeting_Dataset/` prefixes, which are resolved against `RTT_AMI_ROOT` and `RTT_ALIMEETING_ROOT`; below those roots, the directory layout follows the official downloads.
 
 ## 2. FA Predictor
 
@@ -131,7 +131,7 @@ The benchmark uses the local inference engine. It measures from when the last sa
 
 ## 8. Browser demonstration
 
-The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.space/) share the application code in [hosted/](../hosted/) and [demo/browser/](../demo/browser/). The Protected Space keeps its deployment repository, container configuration, credentials, pinned model repository and pinned recording store private. The application itself is accessible online without an account or access code. Locally, the app binds to loopback by default and can use the same verified archive without Hub credentials.
+The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.space/) share the application code in [hosted/](../hosted/) and [demo/browser/](../demo/browser/). The Hugging Face Space's deployment repository, container configuration, credentials, pinned model repository and pinned recording store are private. The application itself is accessible online without an account or access code. Locally, the app binds to loopback by default and can use the same verified archive without Hub credentials.
 
 ### Run locally
 
@@ -238,7 +238,7 @@ Blind rating of emitted decisions: 12 raters (English and Mandarin) rated 120 cl
 
 #### Real-time performance
 
-End-to-end decision latency (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included.
+End-to-end decision latency (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included. RealTimeTurn is a soft real-time system: the 100 ms deadline is a target, not a guarantee, and misses depend on hardware and operating-system scheduling.
 
 ## Verification status
 
@@ -246,14 +246,14 @@ What has been checked, and what has not. Each stage was checked on its own, star
 
 Checked:
 
-- The standalone installation verifier now uses the packaged English and Mandarin real conversational recordings, not the historical synthetic fixture. Its three frozen inference artifacts, exact action references and `1e-3` probability tolerance are unchanged.
 - The released checkpoints load with exact key and shape matching (`torch.load(..., weights_only=True)`).
 - Re-scoring the development meetings with the released Temporal, SA, SA + Audio and SA + Text checkpoints reproduces the stored scores (largest absolute difference 8e-7, batch-size rounding; identical for SA + Audio and SA + Text).
 - The evaluator reproduces the stored SA Policy result exactly (decoder grid, selected operating point, paired comparisons, controls).
 - Short smoke-training runs of `scripts/policy/train.py` for all four policies produce the same weights, EMA weights, feature statistics and scores as the reference implementation of each policy.
 - `scripts/gb/fit.py` refits the GB Policy from the development tables and the stored selection results and gives the same thresholds and identical predictions on all development rows.
-- `scripts/verify.py` checks the live engine against deterministic full-length references for both packaged 70-second recordings (700 steps each). It checks exact action decisions and probability differences below 1e-3, then repeats inference and compares outputs. A weights archive with a wrong hash is refused.
-- The demonstration excerpts hold exactly the samples of the original recordings (16 kHz, sample-aligned channels), and both interfaces can replay them without a corpus download. The verifier checks all eight WAV hashes, full-length frozen outputs, repeated inference, and a complete 70-second replay through the advanced local server. When `RTT_WEIGHTS_ARCHIVE` is set, it also tests a full replay through the browser application's local HTTP and WebSocket interface. It reports latency distributions and every step over the 100 ms deadline. Replaying an excerpt gives forecasts, actions and fires identical to replaying the same 70 s of the full recording from the same start sample (both start from an empty state; maximum difference 0.0). Against a continuous replay from the start of the meeting, the fired action differs in 0 of 600 steps of the 60 s window of interest (English) and 7 of 600 (Mandarin).
+- `scripts/verify.py` checks the live engine against deterministic full-length references for both packaged 70-second recordings (700 steps each). It checks exact action decisions and probability differences below 1e-3, then repeats inference and compares outputs. These two real-speech reference sequences supersede the 300-step four-participant test sequence described in the paper's appendix; the frozen artifacts and agreement criteria are unchanged. A weights archive with a wrong hash, and a missing or altered inference artifact, are refused before deserialisation.
+- The demonstration excerpts hold exactly the samples of the original recordings (16 kHz, sample-aligned channels), and both interfaces can replay them without a corpus download. The verifier checks all eight WAV hashes, full-length frozen outputs, repeated inference, and complete 70-second replays of both excerpts through the advanced local server. When `RTT_WEIGHTS_ARCHIVE` is set, it also tests a full replay through the browser application's local HTTP and WebSocket interface. It reports latency distributions and every step over the 100 ms deadline. Replaying an excerpt gives forecasts, actions and fires identical to replaying the same 70 s of the full recording from the same start sample (both start from an empty state; maximum difference 0.0). Against a continuous replay from the start of the meeting, the fired action differs in 0 of 600 steps of the 60 s window of interest (English) and 7 of 600 (Mandarin).
+- With the current pinned dependencies (PyTorch 2.10.0), on an ARM host whose processor model was not recorded, the verifier reproduced the exact reference actions on both 700-step recordings (largest probability difference about 5e-9). Its paced engine replay had 17 of 1,400 steps above 100 ms (medians 28.18 ms English and 27.62 ms Mandarin, p95 38.19 and 34.27 ms, maximum 234.77 ms). The browser WebSocket replay had 13 of 1,400 steps above 100 ms and the advanced local server 315 of 1,400. These timings are not Apple M4 results and are separate from the paced benchmark above.
 - `scripts/data/audit_ami.py` and `scripts/data/audit_alimeeting.py` reproduce the stored meeting tables byte for byte, and `scripts/data/build_events.py` reproduces the stored event tables.
 - `build_dev_targets`, `build_dev_inputs`, `build_dev_labels`, `build_train_tables`, `build_next_onset`, `build_evidence`, `build_sa_targets` and `scripts/gb/build_dev_features.py` reproduce the stored arrays exactly; `scripts/heldout/build_labels.py dev` reproduces the stored development labels and audit; `make_split.py` reproduces the stored meeting split.
 - `scripts/study/analyse.py` reproduces the reported rating-study statistics from `data/study/ratings.csv`.

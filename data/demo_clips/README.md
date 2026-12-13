@@ -1,6 +1,6 @@
 # Demonstration excerpts
 
-Two short real-speech excerpts that let the browser demo run without downloading AMI or AliMeeting. They are separately licensed (see [ATTRIBUTION.md](ATTRIBUTION.md)); the complete corpora are not redistributed.
+These two short real-speech excerpts let the browser demo run without downloading AMI or AliMeeting. They are separately licensed (see [ATTRIBUTION.md](ATTRIBUTION.md)); the complete corpora are not redistributed.
 
 | Excerpt | Language | Source window | Speakers | Size |
 |---|---|---|---|---|
