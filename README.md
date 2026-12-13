@@ -50,7 +50,7 @@ The [online demo](https://ruddy-realtimeturn.hf.space/) opens without an account
 
 ## Run locally
 
-**Standalone demonstration package (Linux and macOS).** The [Zenodo release, version 1.1.0](https://doi.org/10.5281/zenodo.24853541), includes `RealTimeTurn-demo-final.zip` with the frozen FA Predictor and GB Policy artifacts, the two quick-start excerpts and four 90 s held-out examples, installation instructions and reference-output verification. It supports offline operation after installation. Files are restricted during review; authorised reviewers use the reviewer-access link in the submission. Follow the README inside the ZIP for this installation route.
+**Standalone demonstration package (Linux and macOS).** The [Zenodo release, version 1.1.0](https://doi.org/10.5281/zenodo.24853541), includes `RealTimeTurn-demo-final.zip` with the frozen FA Predictor and GB Policy artifacts, the two quick-start excerpts and four 90 s held-out examples, installation instructions and reference-output verification. It supports offline operation after installation. The Zenodo record is public, but its files remain restricted and are not available for public download. Follow the README inside the ZIP if you already have authorised access to the package.
 
 **From source.** From the repository root, use Python 3.11 or 3.12. The PyTorch wheel command below is for the verified Linux CPU setup. On another platform, use matching PyTorch and torchaudio builds for that platform.
 
