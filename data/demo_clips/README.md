@@ -13,6 +13,8 @@ Each file is one participant's close-talk channel: 16 kHz, 16-bit, mono, 70 s, t
 
 Follow the [browser demo instructions](../../README.md#run-locally) and select the English or Mandarin quick-start. Replay computes forecasts, actions and timing from the four channels as the audio plays. The excerpts are also available in the advanced USB demo and the timing benchmark, for example `--meetings ami-excerpt:ES2003a_980-1050`. The [demonstration guide](../../docs/reproduce.md#8-browser-demonstration) explains how the two interfaces use additional recordings.
 
+The repository verifier uses both complete 70-second excerpts, or 700 processing steps per recording, for frozen-output checks and replay tests. See [verification instructions](../../README.md#reproducibility).
+
 ## Why these windows
 
 Both windows were chosen from the voice-activity labels of the repository's own data preparation (50 Hz, per speaker), among 60 s windows with at least three active speakers, many speaker changes, short backchannel-like utterances made while someone else is speaking, and pauses; then checked against the human transcripts.

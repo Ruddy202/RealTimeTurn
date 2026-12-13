@@ -32,6 +32,8 @@ python scripts/fetch_weights.py --archive PATH_OR_URL
 python scripts/verify.py
 ```
 
+`verify.py` checks the packaged English AMI and Mandarin AliMeeting excerpts over all 700 steps of each 70-second recording. It verifies the frozen engine outputs, repeats the inference runs and replays both recordings through the advanced local server. Set `RTT_WEIGHTS_ARCHIVE` to the locally authorised archive path to include the browser application's HTTP and WebSocket replay checks. Timing results include all steps above the 100 ms deadline.
+
 `fetch_weights.py` installs nothing unless every file matches the hashes above. Files are placed where the scripts expect them (`weights/` for the demo; `data/models` and `data/processed` for the evaluation scripts).
 
 The recommended browser demo reads the verified local archive directly at startup. It validates the archive and the three inference artifacts before loading them into a temporary directory. [Run the browser demo](../README.md#run-locally)
