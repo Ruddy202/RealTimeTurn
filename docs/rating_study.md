@@ -19,7 +19,7 @@ python scripts/study/analyse.py --ratings data/study/ratings.csv --out results/s
 
 ## Secondary analyses (descriptive)
 
-- Share of ratings 4-5 and share of ratings 1-2, per policy and as a difference.
+- Percentage of high ratings (4–5) and low ratings (1–2) for each policy, and the percentage-point differences between the two policies.
 - Difference by language, by action (SPEAK, BACKCHANNEL) and by language and action.
 - Per-rater difference, and the number of raters who rated each policy higher.
 - Sensitivity: the primary estimate using each rater's first answer.
