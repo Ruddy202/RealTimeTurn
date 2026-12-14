@@ -20,7 +20,7 @@ python scripts/study/analyse.py --ratings data/study/ratings.csv --out results/s
 ## Secondary analyses (descriptive)
 
 - Percentage of high ratings (4–5) and low ratings (1–2) for each policy, and the percentage-point differences between the two policies.
-- Difference by language, by action (SPEAK, BACKCHANNEL) and by language and action.
-- Per-rater difference, and the number of raters who rated each policy higher.
-- Sensitivity: the primary estimate using each rater's first answer.
-- Agreement: Krippendorff's alpha (interval), pairwise exact agreement and agreement within one point, overall and per language.
+- Differences in mean ratings between policies by language, conversational action (SPEAK or BACKCHANNEL), and their combination.
+- Difference in mean policy ratings for each rater, including how many raters rated each policy higher.
+- Sensitivity analysis using each rater's first response per clip instead of their latest response.
+- Agreement between raters using Krippendorff's alpha (interval scale), exact rating agreement and agreement within one rating point, overall and by language.
