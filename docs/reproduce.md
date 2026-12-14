@@ -2,7 +2,7 @@
 
 Run these commands from the repository root after [installation from source](../README.md#run-locally). Training the neural models uses CUDA. The demo and evaluation of the frozen checkpoints can run on CPU.
 
-The [Zenodo release](https://doi.org/10.5281/zenodo.24853541) (version 1.1.0) includes the complete research weights archive, `realtimeturn_weights_20261124.tar.gz`, and the standalone demonstration package, `RealTimeTurn-demo-final.zip`. This guide covers the full research repository; the ZIP is intended for local demonstration and verification, not full corpus-level reproduction. Both archives remain restricted on Zenodo and are not publicly downloadable. See [weights and access information](../weights/README.md).
+The [Zenodo version 1.1.0 record](https://doi.org/10.5281/zenodo.24853541) provides the research weights archive and a separate standalone demonstration package to authorised users. The files are restricted; neither contains the complete meeting corpora. See [weights and access information](../weights/README.md).
 
 Obtain [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) and [AliMeeting](https://www.openslr.org/119/) from their official sources for corpus-level reproduction. Set the paths to your copies and output directories:
 
@@ -131,7 +131,7 @@ The benchmark uses the local inference engine. It measures from when the last sa
 
 ## 8. Browser demonstration
 
-The recommended local demo and the [online demo](https://ruddy-realtimeturn.hf.space/) share the application code in [hosted/](../hosted/) and [demo/browser/](../demo/browser/). The Hugging Face Space's deployment repository, container configuration, credentials, pinned model repository and pinned recording store are private. The application itself is accessible online without an account or access code. Locally, the app binds to loopback by default and can use the same verified archive without Hub credentials.
+The [online demo](https://ruddy-realtimeturn.hf.space/) and the local app use the same code in [hosted/](../hosted/) and [demo/browser/](../demo/browser/). The hosted demo is available without an account or access code. Locally, the app binds to loopback by default and can use the verified weights archive without Hub credentials.
 
 ### Run locally
 
@@ -147,11 +147,11 @@ The base dependencies are defined in `pyproject.toml`. From the repository root,
 
 ### Recording sources
 
-The online library contains 1,126 approved entries from 405 meetings, plus the two packaged excerpts. It includes 44 complete held-out recordings and three five-minute windows (start, middle and end, selected by meeting length) per TRAIN and DEV meeting, with one AMI opening window withheld. The library stores sample-verified lossless FLAC. The application serves selected windows as WAV with credits and licence links. The interface labels the partition and lets visitors choose the meeting, window, start time, duration and recorded participant channel.
+The online library includes 44 complete held-out recordings and selected five-minute windows from training and development meetings, plus the two packaged excerpts. One AMI opening window is withheld. Source audio is stored as lossless FLAC and served as WAV with credits and licence links. The interface labels each partition and lets visitors choose the meeting, window, start time, duration and participant channel.
 
 If you already have an authorised local copy of the verified library, run `export RTT_AUDIO_DIR=/path/to/library` before starting the browser app. The directory must hold the approved `manifest.json` and its matching `audio/` FLAC tree. The default open mode requires the approved manifest digest and applies the same withheld-window exclusion as the hosted app. Preparing the research corpora for evaluation creates a different manifest for the advanced USB demo below.
 
-Every replay begins from an empty engine state and recomputes predictions. For the packaged excerpts, the outputs match the corresponding window when the engine starts at the same sample in the full recording. Continuous replay from the start of a meeting has a different history. For the held-out recordings checked, replay forecasts differed from stored float16 evaluation arrays by about 1e-4 on average and at most a few 1e-3. These replays illustrate the system and are outside the reported evaluation. [Excerpt preparation, timing and warm-up](../data/demo_clips/README.md)
+Every replay starts from an empty engine state and recomputes predictions. Excerpt warm-up and the differences from continuous meeting replay are described in [the excerpt guide](../data/demo_clips/README.md). Demo replays illustrate the system; they are not part of the reported evaluation.
 
 ### Advanced local USB demo
 
@@ -163,17 +163,17 @@ python scripts/demo/serve.py
 
 Open the address printed by the launcher. The USB interface lists prepared meetings by partition when `processed/manifest.csv` exists under the data directory (`data/` by default, or `RTT_DATA_DIR`). For USB capture, the microphones must be visible to the host's PortAudio installation. Capture is local and the default logs contain numerical states.
 
-### Hosted verification and limits
+### Verification and demo limits
 
-**Frozen output checks.** The three artifacts used for inference match the frozen archive digests and are verified before loading. Repeated Mandarin replays were bit-identical within each environment. Across environments, candidate, fired and final actions and voice flags matched on both 700-step excerpt replays and 300 generated-audio steps. An independent run agreed on 1,400 replay and 200 live steps. In the original replay comparison, forecasts and uncertainties differed by at most 5.4e-6. Policy probabilities differed at zero-based Mandarin steps 255 and 572 (1.0471e-3 and 6.6e-4). Step 255 exceeds the unchanged 1e-3 tolerance. CPU-backend differences moved forecasts across tree splits without changing the final actions. Disabling oneDNN locally eliminated the two probability differences.
+Run `python scripts/verify.py` after installing the [frozen weights](../weights/README.md). The verifier checks all eight WAV hashes and the inference-artifact hashes before loading, repeats deterministic inference, compares actions exactly and per-step probabilities within `1e-3`, and replays both 70-second real-speech excerpts through the local engine and advanced server. Set `RTT_WEIGHTS_ARCHIVE` to an authorised local archive path to include browser HTTP and WebSocket replay. It reports processing latency and every step over 100 ms. Real-time performance is separate from functional and numerical agreement: the system is soft real time, and the 100 ms target is not guaranteed. These 700-step real-speech checks differ from the 300-step four-participant sequence described in the paper appendix; they do not reproduce that timing experiment.
 
-**Server decision time.** On CPU Basic (2 vCPU), reported replays of 70–300 s, simulated browser microphone sessions and paced generated-audio sessions had medians of 16–37 ms and maxima of 31–82 ms, with no step above 100 ms in that series of more than 8,000 steps without injected stalls. In a separate earlier 1,200-step browser microphone run, one step took 115 ms. A later 1,200-step browser run on the updated deployment completed with zero misses. Two first-step misses occurred in direct-client runs that sent audio before the running notification. The measurement starts at the scheduled replay tick or the last live packet for that step. Queue wait is included. Network transport, browser buffering and physical capture and playback are outside this measurement. The server can absorb up to 1 s of delayed microphone audio, subject to queue and pacing limits. Longer stalls end the session.
+A separate cross-environment comparison matched candidate, fired and final actions and voice flags on both 700-step excerpts and 300 generated-audio steps. An independent run matched actions and voice flags over 1,400 replay and 200 live steps. Forecasts and uncertainties differed by at most `5.4e-6`. Policy probabilities differed at Mandarin steps 255 and 572 by `1.0471e-3` and `6.6e-4`; the first exceeds the `1e-3` comparison tolerance, although final actions matched.
 
-**Browser playback alignment.** In one 300 s replay the 5th–95th percentile range of the displayed step relative to the browser’s audio output clock was −14 to +7 ms, with a −2 ms median and 0.04 ms/min drift. This compares browser clocks. Output-device delay, for example from Bluetooth, may be unavailable to the browser.
+**Local engine benchmark.** In addition to the paper's machine-specific results above, a paced verifier run under the current pins (PyTorch 2.10.0) on an ARM host whose model was not recorded had 17/1,400 engine steps over 100 ms (English median 28.18 ms, p95 38.19 ms; Mandarin median 27.62 ms, p95 34.27 ms; maximum 234.77 ms). The browser WebSocket replay had 13/1,400 misses; the advanced server had 315/1,400. These results are not Apple M4 measurements.
 
-**Microphone tests.** *Physical, earlier deployment:* on 26 November the authors used the hosted English and Mandarin Replay, Live with a physical microphone, and Live + Replay with headphones and recorded speech. *Simulated, final deployment:* automated browser regressions exercised Replay, Live + Replay and Live with generated microphone input, including channel mapping and consent withdrawal. *Device access, final deployment:* Chrome listed and opened the physical microphones of a Linux test machine in both the online and local apps. *Physical, multiple microphones (30 November):* on a Linux machine with two USB microphones, the local app captured both together as two participants in Live and, with a recorded participant, in Live + Replay; speech was detected on each lane, SPEAK and BACKCHANNEL selections occurred, and no step exceeded 100 ms (medians 9-11 ms). The authors also tested the reviewer package independently. Three or four simultaneous physical microphones were not tested. Physical microphone-to-replay offset and drift, browser-to-server latency, concurrent inference and automatic wake after platform inactivity remain unmeasured.
+**Hosted server and browser timing.** On a CPU Basic server (2 vCPU), more than 8,000 replay, simulated-microphone and paced-audio steps had medians of 16–37 ms and maxima of 31–82 ms, with no misses when stalls were not injected. Separate 1,200-step browser-microphone runs recorded one 115 ms step and zero misses. Server timing starts at the scheduled replay tick or the last live packet and includes queue wait, but excludes network transport, browser buffering and physical capture and playback. The server accepts up to 1 s of delayed microphone audio; longer stalls end the session. In a 300 s browser replay, displayed steps ranged from −14 to +7 ms against the browser audio-output clock (median −2 ms; drift 0.04 ms/min). The browser may not know output-device delay, for example from Bluetooth.
 
-**Privacy and origin checks.** Hosted microphone audio is streamed over an encrypted connection and processed in memory. The app writes neither microphone audio nor session history to disk. The hosting proxy may reflect the requesting origin in CORS headers without credentials. Application tickets and inference WebSockets still require the app’s own origin.
+**Physical microphones and privacy.** On Linux, two USB microphones were tested together in Live and Live + Replay. Speech was detected on both channels; SPEAK and BACKCHANNEL actions occurred, with 9–11 ms median decision latency and no 100 ms misses. Three or four simultaneous physical microphones were not tested. Microphone-to-replay synchronisation, browser-to-server latency, concurrent inference and wake after platform inactivity remain unmeasured. Hosted microphone audio is streamed over an encrypted connection and processed in memory; the application does not write audio or session history to disk.
 
 ## Scientific protocol and results
 
@@ -183,7 +183,7 @@ The streaming engine receives 16 kHz audio for each participant, advances every 
 
 | Policy | `--policy` | Description |
 |---|---|---|
-| GB Policy | – | previous gradient-boosted policy: two classifiers on 46 causal features; **live-demo default** |
+| GB Policy | – | two classifiers on 46 causal features; **live-demo default** |
 | Temporal Policy | `temporal` | transformer over the last 10 s of FA Predictor outputs, without support alignment |
 | SA Policy | `sa` | the same network trained with support-aligned targets; **strongest policy in the primary automatic evaluation** |
 | SA + Audio | `sa_audio` | SA Policy with a frozen XLS-R acoustic branch |
@@ -240,29 +240,13 @@ Blind rating of emitted decisions: 12 raters (English and Mandarin) rated 120 cl
 
 End-to-end decision latency (FA Predictor + GB Policy, four participants, 6,000 steps of replayed AMI and AliMeeting audio against the 100 ms deadline): median 27.2 ms, p95 28.3 ms, maximum 42.2 ms, no missed deadline on an Intel i7-12700 (Linux). On an Apple M4 (macOS) the median is 13.5 ms and 6 of 6,000 steps (0.1%, all on AliMeeting) exceeded the deadline, worst case 184.0 ms. Speech synthesis, network transport and microphone buffering are not included. RealTimeTurn is a soft real-time system: the 100 ms deadline is a target, not a guarantee, and misses depend on hardware and operating-system scheduling.
 
-## Verification status
+## Verification coverage
 
-What has been checked, and what has not. Each stage was checked on its own, starting from the stored outputs of the preceding stage; the stages were not chained from the raw corpora.
+Validation was staged against stored inputs and outputs; the complete pipeline was not run from the raw corpora.
 
-Checked:
+- Released checkpoints load with exact key and shape matching (`torch.load(..., weights_only=True)`). Re-scoring development meetings reproduces the stored Temporal, SA, SA + Audio and SA + Text scores (largest absolute difference `8e-7`, attributable to batch-size rounding; SA + Audio and SA + Text are identical).
+- The evaluator reproduces the stored SA Policy results, including its decoder grid, selected operating point, paired comparisons and controls. Short training runs reproduce the reference weights, EMA weights, feature statistics and scores for all four policies. Refitting the GB Policy reproduces its thresholds and predictions on the development rows.
+- Data audits reproduce the stored AMI and AliMeeting meeting tables and event tables byte for byte. The policy input, target, label, training, evidence and onset tables, development features and meeting split reproduce their stored versions.
+- `scripts/study/analyse.py` reproduces the rating-study statistics in `data/study/ratings.csv`.
 
-- The released checkpoints load with exact key and shape matching (`torch.load(..., weights_only=True)`).
-- Re-scoring the development meetings with the released Temporal, SA, SA + Audio and SA + Text checkpoints reproduces the stored scores (largest absolute difference 8e-7, batch-size rounding; identical for SA + Audio and SA + Text).
-- The evaluator reproduces the stored SA Policy result exactly (decoder grid, selected operating point, paired comparisons, controls).
-- Short smoke-training runs of `scripts/policy/train.py` for all four policies produce the same weights, EMA weights, feature statistics and scores as the reference implementation of each policy.
-- `scripts/gb/fit.py` refits the GB Policy from the development tables and the stored selection results and gives the same thresholds and identical predictions on all development rows.
-- `scripts/verify.py` checks the live engine against deterministic full-length references for both packaged 70-second recordings (700 steps each). It checks exact action decisions and probability differences below 1e-3, then repeats inference and compares outputs. These two real-speech reference sequences supersede the 300-step four-participant test sequence described in the paper's appendix; the frozen artifacts and agreement criteria are unchanged. A weights archive with a wrong hash, and a missing or altered inference artifact, are refused before deserialisation.
-- The demonstration excerpts hold exactly the samples of the original recordings (16 kHz, sample-aligned channels), and both interfaces can replay them without a corpus download. The verifier checks all eight WAV hashes, full-length frozen outputs, repeated inference, and complete 70-second replays of both excerpts through the advanced local server. When `RTT_WEIGHTS_ARCHIVE` is set, it also tests a full replay through the browser application's local HTTP and WebSocket interface. It reports latency distributions and every step over the 100 ms deadline. Replaying an excerpt gives forecasts, actions and fires identical to replaying the same 70 s of the full recording from the same start sample (both start from an empty state; maximum difference 0.0). Against a continuous replay from the start of the meeting, the fired action differs in 0 of 600 steps of the 60 s window of interest (English) and 7 of 600 (Mandarin).
-- With the current pinned dependencies (PyTorch 2.10.0), on an ARM host whose processor model was not recorded, the verifier reproduced the exact reference actions on both 700-step recordings (largest probability difference about 5e-9). Its paced engine replay had 17 of 1,400 steps above 100 ms (medians 28.18 ms English and 27.62 ms Mandarin, p95 38.19 and 34.27 ms, maximum 234.77 ms). The browser WebSocket replay had 13 of 1,400 steps above 100 ms and the advanced local server 315 of 1,400. These timings are not Apple M4 results and are separate from the paced benchmark above.
-- `scripts/data/audit_ami.py` and `scripts/data/audit_alimeeting.py` reproduce the stored meeting tables byte for byte, and `scripts/data/build_events.py` reproduces the stored event tables.
-- `build_dev_targets`, `build_dev_inputs`, `build_dev_labels`, `build_train_tables`, `build_next_onset`, `build_evidence`, `build_sa_targets` and `scripts/gb/build_dev_features.py` reproduce the stored arrays exactly; `scripts/heldout/build_labels.py dev` reproduces the stored development labels and audit; `make_split.py` reproduces the stored meeting split.
-- `scripts/study/analyse.py` reproduces the reported rating-study statistics from `data/study/ratings.csv`.
-
-Not re-run end to end for this release:
-
-- A complete retraining of any model from the raw corpora.
-- Voice-activity labelling of the audio (`build_va.py`), feature extraction, FA Predictor training, the nested GB selection, the audio/ASR/Qwen feature extraction, held-out inference and evaluation, and the timing benchmark. These scripts were restored with configurable paths and were checked to compile, import without side effects and print `--help` where they take options; the stage order above follows their inputs and outputs and has not been executed in sequence.
-
-## Identifiers kept for compatibility
-
-Some names come from the experiment records and are kept so that stored results and checkpoints stay readable by the scripts: result and file names such as `P3C_QWEN_INVARIANCE.json`, the GB variant keys `v2` and `F46_2b`, the manifest column `split_std`, and the run names stored inside checkpoint files (for example `P1-SUP-T10` for the SA Policy). The table in [weights/README.md](../weights/README.md) maps each checkpoint file to its policy.
+The reported checks do not include full model retraining or an end-to-end run from the raw corpora. They also do not run voice-activity labelling, every feature-extraction and model-training stage, nested GB selection, audio and text feature extraction, held-out inference and evaluation in one sequence.

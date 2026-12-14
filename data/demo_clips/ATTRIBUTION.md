@@ -39,4 +39,4 @@ The AMI channel-to-speaker mapping is the one in the corpus metadata (`corpusRes
 
 ## People and personal data
 
-The excerpts contain the recorded speech of the meeting participants. Speakers are identified only by the corpora's own pseudonymous IDs, and RealTimeTurn adds no personal information. The authors checked the human transcripts of both excerpts for names, contact details, locations and personal or sensitive statements, found none, and listened to both excerpts in full ([content check](README.md#content-check)). For questions or recording-related enquiries, contact the authors listed in the paper.
+The excerpts retain the participants' recorded voices and the corpora's pseudonymous speaker IDs; RealTimeTurn adds no personal data. The transcript and listening review is summarised in the [content check](README.md#content-check). For recording-related enquiries, contact the authors listed in the paper.

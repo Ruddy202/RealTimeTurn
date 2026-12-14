@@ -4,7 +4,7 @@ The frozen weights are distributed separately under [CC BY-SA 4.0](LICENSE-CC-BY
 
 [Zenodo: latest release](https://doi.org/10.5281/zenodo.24487294) · [Version 1.1.0](https://doi.org/10.5281/zenodo.24853541)
 
-The published version 1.1.0 includes both the original research weights archive and `RealTimeTurn-demo-final.zip`, a standalone Linux/macOS demonstration package containing the three frozen inference artifacts and six demonstration excerpts. The ZIP has its own installation and attribution documentation. The Zenodo metadata are public, but the archive files remain restricted and are not available for public download. Access is limited to authorised users; public file release requires separate authorisation.
+Version 1.1.0 includes the research weights archive and `RealTimeTurn-demo-final.zip`, a standalone Linux/macOS package with the three inference artifacts and six demonstration excerpts. The ZIP includes its own installation and attribution instructions. The Zenodo record is public, but its files are restricted to authorised users.
 
 The checksums and installation instructions below refer to the complete research weights archive, not the standalone demonstration ZIP.
 
@@ -32,8 +32,8 @@ python scripts/fetch_weights.py --archive PATH_OR_URL
 python scripts/verify.py
 ```
 
-`verify.py` checks the packaged English AMI and Mandarin AliMeeting excerpts over all 700 steps of each 70-second recording. It verifies the frozen engine outputs, repeats the inference runs and replays both recordings through the advanced local server. Set `RTT_WEIGHTS_ARCHIVE` to the locally authorised archive path to include the browser application's HTTP and WebSocket replay checks. Timing results include all steps above the 100 ms deadline.
+`verify.py` checks the English AMI and Mandarin AliMeeting excerpts over all 700 steps of each 70-second recording. It verifies frozen outputs, repeats inference and replays both recordings through the advanced local server. Set `RTT_WEIGHTS_ARCHIVE` to an authorised local archive path to include browser HTTP and WebSocket checks. The report separates functional and numerical agreement from latency and counts every step over 100 ms.
 
 `fetch_weights.py` installs nothing unless every file matches the hashes above. Files are placed where the scripts expect them (`weights/` for the demo; `data/models` and `data/processed` for the evaluation scripts).
 
-The recommended browser demo reads the verified local archive directly at startup. It validates the archive and the three inference artifacts before loading them into a temporary directory. [Run the browser demo](../README.md#run-locally)
+The browser demo validates the local archive and its three inference artifacts before loading them. [Run the browser demo](../README.md#run-locally)

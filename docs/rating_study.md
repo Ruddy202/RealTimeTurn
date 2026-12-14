@@ -1,6 +1,6 @@
 # Blind rating study: analysis
 
-Twelve raters (six English, six Mandarin) rated 120 eight-second clips, 60 per policy, on a five-point appropriateness scale. Each clip was rated by three raters. `data/study/ratings.csv` holds the de-identified ratings: one row per answer with a release-only rater identifier (`rater_001`...), a release-only clip identifier (`clip_001`...), language, policy, action, source meeting, answer order and rating. The identifiers are not linked to any study record, and rows carry no timestamps. No audio, names, contact details, access codes or administrative data are included. The meeting is the public AMI or AliMeeting meeting identifier. The analysis resamples raters and meetings in the sorted order of these identifiers, which the numbering preserves.
+Twelve raters (six English, six Mandarin) rated 120 eight-second clips (60 per policy) on a five-point appropriateness scale; each clip received three ratings. `data/study/ratings.csv` contains one de-identified row per answer, with a study-only rater ID, clip ID, language, policy, action, source meeting, answer order and rating. These IDs are not linked to study records. The file contains no timestamps, audio, names, contact details, access codes or administrative data. The analysis resamples raters and meetings in sorted ID order.
 
 ```
 python scripts/study/analyse.py --ratings data/study/ratings.csv --out results/study

@@ -31,7 +31,7 @@ An artificial participant in a group conversation must anticipate who will speak
 
 ![Participant audio flows through the causal frontend and shared FA Predictor to per-participant forecasts and uncertainty, then through an action policy to the live interface.](docs/images/architecture.png)
 
-The diagram includes the support-aligned temporal policy (SA Policy), which performed best under the primary automatic evaluation. The live demo uses the previous gradient-boosted policy (GB Policy). [Policies, data splits and evaluation protocol](docs/reproduce.md#scientific-protocol-and-results)
+The diagram includes the support-aligned temporal policy (SA Policy), which performed best under the primary automatic evaluation. The live demo uses the gradient-boosted policy (GB Policy). [Policies, data splits and evaluation protocol](docs/reproduce.md#scientific-protocol-and-results)
 
 ## Results
 
@@ -42,7 +42,7 @@ The diagram includes the support-aligned temporal policy (SA Policy), which perf
 | Human ratings | In a blind study of emitted decisions (12 raters, 120 clips), the mean SA − GB difference was **−0.29** on a five-point scale (95% CI **[−0.80, 0.21]**). There was no reliable overall preference, so the live demo retains GB. |
 | Local real-time replay | For 6,000 steps, the Intel i7-12700 median was **27.2 ms** with no deadline misses. The Apple M4 median was **13.5 ms**, with 6 steps above 100 ms. These engine measurements exclude network transport and microphone buffering. |
 
-The held-out meetings had been used in earlier evaluations. Acoustic and text extensions did not improve the SA Policy reliably. [Detailed results and limitations](docs/reproduce.md#scientific-protocol-and-results) · [Rating study](docs/rating_study.md)
+The held-out meetings had also been used in earlier evaluations. Acoustic and text extensions did not improve the SA Policy reliably. [Detailed results and limitations](docs/reproduce.md#scientific-protocol-and-results) · [Rating study](docs/rating_study.md)
 
 ## Demonstration
 
@@ -73,9 +73,7 @@ python scripts/fetch_weights.py --archive /path/to/realtimeturn_weights_20261124
 python scripts/verify.py
 ```
 
-The installation verifier uses the complete packaged 70-second English AMI and Mandarin AliMeeting recordings (700 100 ms steps each). These two real-speech reference sequences supersede the 300-step four-participant test sequence described in the paper's appendix; the three frozen inference artifacts, exact-action references and `1e-3` probability-agreement criterion are unchanged. It checks recording and model hashes, repeated deterministic runs, rejection of missing or altered model files before deserialisation, and paced replays through the advanced local server. If the authorised weights archive is available locally, set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` when running the verifier to also exercise the browser application's local HTTP and WebSocket replay path. RealTimeTurn is a soft real-time system: the 100 ms deadline is unchanged, but it is not guaranteed, and timing misses are reported separately from functional and numerical results.
-
-The release was verified stage by stage against stored inputs and outputs. Complete retraining and an end-to-end reconstruction from raw corpora were outside those checks. [Reproduction guide](docs/reproduce.md) · [Verification scope](docs/reproduce.md#verification-status) · [Frozen settings](configs/)
+The installation verifier checks both packaged 70-second real-speech recordings (700 100 ms steps each), validates recording and model hashes before loading, repeats inference, compares actions exactly and predictions within a `1e-3` tolerance, and reports latency and deadline misses. Set `RTT_WEIGHTS_ARCHIVE=/path/to/realtimeturn_weights_20261124.tar.gz` to include browser HTTP and WebSocket replay checks. RealTimeTurn is soft real time: the 100 ms deadline is a target, not a guarantee. The [reproduction guide](docs/reproduce.md) covers verification scope, reported performance and its relation to the paper's timing test. [Frozen settings](configs/)
 
 ## Citation
 

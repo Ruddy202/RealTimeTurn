@@ -141,7 +141,7 @@ body.rec-page .modebox{border-color:var(--warn);background:rgba(154,103,0,.12)}
         <li><svg width="16" height="14"><path d="M8 1 L15 13 L1 13 Z" fill="var(--speak)"/></svg><span><b>Triangle = SPEAK</b> was selected: a possible floor opportunity.</span></li>
         <li><svg width="16" height="14"><circle cx="8" cy="7" r="6" fill="var(--bc)"/></svg><span><b>Circle = BACKCHANNEL</b> was selected: a possible brief-acknowledgement opportunity.</span></li>
         <li><b style="width:16px;text-align:center">~</b><span><b>Uncertainty line</b> = how unsure the predictor is. About 1 bit = very unsure (like a coin flip); near 0 = confident.</span></li>
-        <li><b style="width:16px;text-align:center">ms</b><span><b>Latency</b> = time from receiving a 100 ms audio chunk to having the policy's decision. It must stay under 100 ms to keep up.</span></li>
+        <li><b style="width:16px;text-align:center">ms</b><span><b>Latency</b> = time from receiving a 100 ms audio chunk to the policy decision. The 100 ms limit is a target; missed steps are reported separately.</span></li>
       </ul>
       <div class="tech">Technical: 100 ms steps; frozen causal FA Predictor; selected actions only fire while that person is silent, then that lane stays quiet for 1.5 s. <span id="thrNote"></span></div>
     </details>

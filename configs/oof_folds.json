@@ -341,6 +341,5 @@
       "TS3012c"
     ]
   },
-  "official_best_it": 18000,
-  "note": "design only; no fold model trained yet"
+  "official_best_it": 18000
 }

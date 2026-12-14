@@ -1,6 +1,6 @@
 # Third-party notices
 
-RealTimeTurn code is licensed under [Apache-2.0](LICENSE). Third-party software is installed separately under its own licences. The de-identified rating-study responses are project data. [Rating study](docs/rating_study.md)
+RealTimeTurn code is licensed under [Apache-2.0](LICENSE). Third-party software is installed separately under its own licences. The released rating-study responses are de-identified; see the [study documentation](docs/rating_study.md).
 
 ## Software
 
@@ -17,7 +17,7 @@ RealTimeTurn code is licensed under [Apache-2.0](LICENSE). Third-party software 
 
 ## Data
 
-This repository includes two 70 s excerpts, each under its corpus licence. The bundled attribution records the source, channels and changes. The hosted application also serves approved windows from a private FLAC library as WAV, with audio credits and transformation disclosures. [Packaged excerpt attribution](data/demo_clips/ATTRIBUTION.md) · [Hosted audio credits](https://ruddy-realtimeturn.hf.space/audio-attribution)
+This repository includes two 70 s excerpts under their respective corpus licences. The bundled attribution records their sources, channels and transformations. The hosted application serves selected audio windows with credits, licence links and processing details. [Packaged excerpt attribution](data/demo_clips/ATTRIBUTION.md) · [Hosted audio credits](https://ruddy-realtimeturn.hf.space/audio-attribution)
 
 | Corpus | Licence | Included in this repository |
 |---|---|---|
