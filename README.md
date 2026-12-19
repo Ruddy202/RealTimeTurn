@@ -8,7 +8,7 @@ Rutherford A. Patamia<sup>1</sup> · Tianyuan Liu<sup>1</sup> · Ye Zhu<sup>2</s
 
 <sup>1</sup> School of Information Technology, Deakin University, Melbourne, VIC, Australia · <sup>2</sup> Frontier AI Limited, Hong Kong SAR · <sup>3</sup> Arm, Cambridge, United Kingdom
 
-**[Try the browser demo](https://ruddy-realtimeturn.hf.space/)** · **[Run locally](#run-locally)** · **[Research artifacts](https://doi.org/10.5281/zenodo.24487294)** · **[Results](#results)** · **[Reproduce](docs/reproduce.md)** · **[Citation](#citation)**
+**[Paper (arXiv)](https://arxiv.org/abs/2612.23750)** · **[Try the browser demo](https://ruddy-realtimeturn.hf.space/)** · **[Run locally](#run-locally)** · **[Research artifacts](https://doi.org/10.5281/zenodo.24487294)** · **[Results](#results)** · **[Reproduce](docs/reproduce.md)** · **[Citation](#citation)**
 
 <a href="https://ruddy-realtimeturn.hf.space/"><img alt="Demo: Hugging Face Space" src="https://img.shields.io/badge/Demo-Hugging%20Face%20Space-FFD21E?logo=huggingface&logoColor=000"></a>
 <a href="docs/reproduce.md"><img alt="Reproduce: guide" src="https://img.shields.io/badge/Reproduce-guide-4B5563"></a>
@@ -77,13 +77,17 @@ The installation verifier checks both packaged 70-second real-speech recordings 
 
 ## Citation
 
-Use the provisional citation in [CITATION.cff](CITATION.cff).
+If you use RealTimeTurn in your research, please cite our [arXiv preprint](https://arxiv.org/abs/2612.23750). Citation metadata is available in [CITATION.cff](CITATION.cff).
 
 ```bibtex
 @misc{patamia2026realtimeturn,
   title  = {{RealTimeTurn}: An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection},
   author = {Patamia, Rutherford A. and Liu, Tianyuan and Zhu, Ye and Cosgun, Akan and Luo, Wei and Liu, Ming},
-  year   = {2026}
+  year   = {2026},
+  eprint = {2612.23750},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CL},
+  url    = {https://arxiv.org/abs/2612.23750}
 }
 ```
 

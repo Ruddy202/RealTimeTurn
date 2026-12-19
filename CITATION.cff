@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use RealTimeTurn in your research, please cite the arXiv preprint."
 title: "RealTimeTurn: An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection"
 type: software
 license: Apache-2.0
@@ -24,3 +24,28 @@ authors:
     given-names: "Ming"
     affiliation: "School of Information Technology, Deakin University, Melbourne, VIC, Australia"
 version: "1.0.0"
+preferred-citation:
+  type: article
+  title: "RealTimeTurn: An Inspectable Real-Time System for Multiparty Turn-Taking via Causal Floor Awareness and Action Selection"
+  authors:
+    - family-names: "Patamia"
+      given-names: "Rutherford A."
+      affiliation: "School of Information Technology, Deakin University, Melbourne, VIC, Australia"
+    - family-names: "Liu"
+      given-names: "Tianyuan"
+      affiliation: "School of Information Technology, Deakin University, Melbourne, VIC, Australia"
+    - family-names: "Zhu"
+      given-names: "Ye"
+      affiliation: "Frontier AI Limited, Hong Kong SAR"
+    - family-names: "Cosgun"
+      given-names: "Akan"
+      affiliation: "Arm, Cambridge, United Kingdom"
+    - family-names: "Luo"
+      given-names: "Wei"
+      affiliation: "School of Information Technology, Deakin University, Melbourne, VIC, Australia"
+    - family-names: "Liu"
+      given-names: "Ming"
+      affiliation: "School of Information Technology, Deakin University, Melbourne, VIC, Australia"
+  journal: "arXiv"
+  year: 2026
+  url: "https://arxiv.org/abs/2612.23750"
